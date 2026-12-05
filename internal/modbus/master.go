@@ -38,7 +38,9 @@ func runMaster(
 			slog.Error("close modbus client", "error", err)
 		}
 		if !serveStopped {
-			<-serveDone
+			if err := <-serveDone; unexpectedShutdownError(err) {
+				slog.Error("stop modbus client", "error", err)
+			}
 		}
 	}()
 

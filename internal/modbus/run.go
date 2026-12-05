@@ -2,8 +2,11 @@ package modbus
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"log/slog"
+	"os"
 	"slices"
 
 	"github.com/mhemeryck/nest/internal/entity"
@@ -120,4 +123,11 @@ func sendEvent(ctx context.Context, events chan<- Event, event Event) bool {
 	case <-ctx.Done():
 		return false
 	}
+}
+
+func unexpectedShutdownError(err error) bool {
+	return err != nil &&
+		!errors.Is(err, context.Canceled) &&
+		!errors.Is(err, os.ErrClosed) &&
+		!errors.Is(err, io.ErrClosedPipe)
 }
