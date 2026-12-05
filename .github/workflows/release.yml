@@ -28,16 +28,23 @@ jobs:
     - name: Create release tag
       id: tag
       run: |
-        existing_tag="$(git tag --points-at HEAD --list 'v[0-9][0-9][0-9][0-9].[0-9][0-9].[0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9]' | sort | tail -n 1)"
-        if [ -n "$existing_tag" ]; then
-          echo "reusing release tag: $existing_tag"
-          echo "tag=$existing_tag" >> "$GITHUB_OUTPUT"
-          exit 0
-        fi
+        tag_pattern='^v[0-9]{4}\.[1-9][0-9]?\.[1-9][0-9]?-(0|[1-9][0-9]{0,5})$'
+        tag=""
+        while IFS= read -r candidate; do
+          if [[ $candidate =~ $tag_pattern ]]; then
+            tag="$candidate"
+            break
+          fi
+        done < <(git tag --points-at HEAD --sort=-version:refname --list 'v*')
 
-        tag="v$(date -u +'%Y.%m.%d-%H%M%S')"
-        git tag "$tag"
-        git push origin "$tag"
+        if [[ -n $tag ]]; then
+          echo "reusing release tag: $tag"
+        else
+          read -r release_date release_time < <(date -u '+%Y.%-m.%-d %H%M%S')
+          tag="v${release_date}-$((10#$release_time))"
+          git tag "$tag"
+          git push origin "$tag"
+        fi
         echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
     - name: Build and publish release
