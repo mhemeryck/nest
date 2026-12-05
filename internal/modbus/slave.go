@@ -178,8 +178,12 @@ func serveSlave(
 	go func() { serveDone <- server.Serve(handler) }()
 
 	stop := func() {
-		_ = server.Close()
-		<-serveDone
+		if err := server.Close(); unexpectedShutdownError(err) {
+			slog.Error("close modbus slave", "error", err)
+		}
+		if err := <-serveDone; unexpectedShutdownError(err) {
+			slog.Error("stop modbus slave", "error", err)
+		}
 	}
 
 	for {

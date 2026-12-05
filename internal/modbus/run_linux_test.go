@@ -4,6 +4,7 @@ package modbus
 
 import (
 	"context"
+	"syscall"
 	"testing"
 	"time"
 
@@ -71,7 +72,8 @@ func TestRunMasterOpensConfiguredPTY(t *testing.T) {
 	// Original slave handle close; peer master read unblocked after actor shutdown.
 	assert.NoError(t, slave.Close())
 	select {
-	case <-serverDone:
+	case err := <-serverDone:
+		assert.ErrorIs(t, err, syscall.EIO)
 	case <-time.After(time.Second):
 		t.Fatal("timed out waiting for PTY peer shutdown")
 	}

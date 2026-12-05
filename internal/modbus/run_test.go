@@ -2,6 +2,7 @@ package modbus
 
 import (
 	"context"
+	"io"
 	"net"
 	"testing"
 	"time"
@@ -66,7 +67,7 @@ func TestRunMasterExchangesCoilsWithInMemorySlave(t *testing.T) {
 		t.Fatal("timed out waiting for master shutdown")
 	}
 
-	<-serverDone
+	assert.ErrorIs(t, <-serverDone, io.EOF)
 }
 
 func TestRunSlaveExchangesConfiguredCoilsWithMaster(t *testing.T) {
@@ -213,7 +214,7 @@ func TestRunMasterPollsConfiguredStatePoints(t *testing.T) {
 		t.Fatal("timed out waiting for master shutdown")
 	}
 
-	<-serverDone
+	assert.ErrorIs(t, <-serverDone, io.EOF)
 }
 
 func TestCommandPDU(t *testing.T) {
