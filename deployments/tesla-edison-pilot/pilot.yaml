@@ -1,0 +1,60 @@
+units:
+  tesla:
+    actors:
+      modbus:
+        mode: master
+        port: /dev/ttyNS0
+        baudrate: 19200
+        timeout: 500ms
+        event_signal_writes:
+          - unit: edison
+            signal: button_toggle
+            source: tesla.button.wall
+            target: edison.light.lamp
+            action: toggle
+      sysfs:
+        root: /
+        digital_inputs:
+          - id: input
+            device: di_2_04
+    entities:
+      buttons:
+        - id: wall
+          name: Kelder inkom opbouw button
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input
+  edison:
+    actors:
+      modbus:
+        mode: slave
+        port: /dev/ttyNS0
+        baudrate: 19200
+        timeout: 500ms
+        unit_id: 1
+        event_signals:
+          - id: button_toggle
+            coil: 1
+            source: tesla.button.wall
+            target: edison.light.lamp
+            action: toggle
+      sysfs:
+        root: /
+        relays:
+          - id: relay
+            name: Kelder inkom opbouw relay
+            device: ro_2_02
+    entities:
+      lights:
+        - id: lamp
+          name: Kelder inkom opbouw
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay
+bindings:
+  - source: tesla.button.wall
+    target: edison.light.lamp
+    action: toggle
+    execution_transport: modbus
