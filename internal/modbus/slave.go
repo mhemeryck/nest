@@ -178,12 +178,14 @@ func serveSlave(
 	go func() { serveDone <- server.Serve(handler) }()
 
 	stop := func() {
+		slog.Info("closing modbus server", "unit_id", unitID)
 		if err := server.Close(); unexpectedShutdownError(err) {
 			slog.Error("close modbus slave", "error", err)
 		}
 		if err := <-serveDone; unexpectedShutdownError(err) {
 			slog.Error("stop modbus slave", "error", err)
 		}
+		slog.Info("modbus server shutdown finished", "unit_id", unitID)
 	}
 
 	for {
@@ -193,7 +195,7 @@ func serveSlave(
 			return
 		case err := <-serveDone:
 			if err != nil && !errors.Is(err, context.Canceled) {
-				slog.Error("modbus slave stopped", "error", err)
+				slog.Error("modbus slave stopped", "unit_id", unitID, "error", err)
 			}
 			return
 		case command, ok := <-commands:
@@ -238,5 +240,6 @@ func runSlave(
 
 	server := modbusone.NewRTUServer(connection, byte(cfg.UnitID))
 	handler := newSlaveHandler(ctx, uint8(cfg.UnitID), state, events)
+	slog.Info("starting modbus server", "port", cfg.Port, "unit_id", cfg.UnitID)
 	serveSlave(ctx, server, handler, uint8(cfg.UnitID), state, commands, events)
 }

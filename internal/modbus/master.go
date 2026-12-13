@@ -34,7 +34,8 @@ func runMaster(
 	client, serveDone := startMasterClient(connection, cfg, state)
 	serveStopped := false
 	defer func() {
-		if err := client.Close(); err != nil {
+		slog.Info("closing modbus client", "port", cfg.Port, "serve_stopped", serveStopped)
+		if err := client.Close(); unexpectedShutdownError(err) {
 			slog.Error("close modbus client", "error", err)
 		}
 		if !serveStopped {
@@ -42,6 +43,7 @@ func runMaster(
 				slog.Error("stop modbus client", "error", err)
 			}
 		}
+		slog.Info("modbus client shutdown finished", "port", cfg.Port)
 	}()
 
 	ticker := newMasterPollTicker(cfg)
@@ -68,6 +70,7 @@ func startMasterClient(
 	if cfg.Timeout > 0 {
 		client.SetServerProcessingTime(cfg.Timeout)
 	}
+	slog.Info("starting modbus client", "port", cfg.Port, "response_wait", cfg.Timeout)
 
 	handler := &modbusone.SimpleHandler{
 		ReadCoils: func(_ uint16, _ uint16) ([]bool, error) {

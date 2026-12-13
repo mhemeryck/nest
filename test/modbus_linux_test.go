@@ -36,9 +36,12 @@ func TestModbusButtonTogglesRemoteRelay(t *testing.T) {
 	require.NoError(t, os.WriteFile(config, fmt.Appendf(nil, pilotConfig,
 		teslaPort, teslaRoot, edisonPort, edisonRoot), 0o600))
 
-	startNest(t, binary, config, "edison")
-	teslaLog := startNest(t, binary, config, "tesla")
+	edison, _ := startNest(t, binary, config, "edison")
+	tesla, teslaLog := startNest(t, binary, config, "tesla")
 	require.Equal(t, "0", readText(t, relay))
+
+	// Stay idle past the configured timeout before sending the first request.
+	time.Sleep(time.Second)
 
 	require.NoError(t, os.WriteFile(button, []byte("1\n"), 0o600))
 	waitForValue(t, relay, "1")
@@ -47,6 +50,14 @@ func TestModbusButtonTogglesRemoteRelay(t *testing.T) {
 	require.Equal(t, "1", readText(t, relay))
 	require.NoError(t, os.WriteFile(button, []byte("1\n"), 0o600))
 	waitForValue(t, relay, "0")
+
+	stopNest(t, edison)
+	require.NoError(t, os.WriteFile(button, []byte("0\n"), 0o600))
+	waitForLogCount(t, teslaLog, "push_button_released", 2)
+	require.NoError(t, os.WriteFile(button, []byte("1\n"), 0o600))
+	waitForLog(t, teslaLog, "modbus coil write failed")
+	waitForLog(t, teslaLog, "server timed out")
+	stopNest(t, tesla)
 }
 
 func serialEndpoint(t *testing.T) (string, *os.File) {
@@ -68,7 +79,7 @@ func writeMockValue(t *testing.T, root, device string) string {
 	return path
 }
 
-func startNest(t *testing.T, binary, config, unit string) string {
+func startNest(t *testing.T, binary, config, unit string) (*exec.Cmd, string) {
 	t.Helper()
 	log, err := os.Create(filepath.Join(filepath.Dir(config), unit+".log"))
 	require.NoError(t, err)
@@ -77,21 +88,36 @@ func startNest(t *testing.T, binary, config, unit string) string {
 	cmd.Stdout, cmd.Stderr = log, log
 	require.NoError(t, cmd.Start())
 	t.Cleanup(func() {
-		_ = cmd.Process.Kill()
-		_ = cmd.Wait()
+		if cmd.ProcessState == nil {
+			_ = cmd.Process.Kill()
+			_ = cmd.Wait()
+		}
 		if t.Failed() {
 			t.Logf("%s log:\n%s", unit, readText(t, log.Name()))
 		}
 	})
 	waitForLog(t, log.Name(), "runtime started")
-	return log.Name()
+	return cmd, log.Name()
+}
+
+func stopNest(t *testing.T, cmd *exec.Cmd) {
+	t.Helper()
+	require.NoError(t, cmd.Process.Signal(os.Interrupt))
+	deadline := time.AfterFunc(5*time.Second, func() { _ = cmd.Process.Kill() })
+	defer deadline.Stop()
+	require.NoError(t, cmd.Wait(), "Nest should exit cleanly on interrupt")
 }
 
 func waitForLog(t *testing.T, path, message string) {
 	t.Helper()
+	waitForLogCount(t, path, message, 1)
+}
+
+func waitForLogCount(t *testing.T, path, message string, count int) {
+	t.Helper()
 	require.Eventually(t, func() bool {
 		data, err := os.ReadFile(path)
-		return err == nil && strings.Contains(string(data), message)
+		return err == nil && strings.Count(string(data), message) >= count
 	}, 5*time.Second, 10*time.Millisecond, "expected %q in %s", message, path)
 }
 
