@@ -15,18 +15,23 @@ Keep DALI dimming and DALI-only light control on the current DALI bridge.
       Retain the existing Home Assistant lock controls.
       Verify availability and state before applying the Home Assistant config.
 - [x] Apply the Edison-only Home Assistant config and verify light commands and both door unlock and reset cycles.
-- [ ] Stop and disable evok2mqtt on Edison and repeat the Home Assistant checks.
+- [x] Stop and disable evok2mqtt on Edison and verify Nest stays active.
+- [x] Repeat the Home Assistant light and door checks with evok2mqtt stopped.
 
 ## Tesla
 
 Start this migration after completing the Edison cutover.
 
-- [ ] Prepare the Home Assistant automation changes for buttons that use Tesla’s legacy MQTT input topics.
+- [x] Prepare the Home Assistant automation changes for buttons that use Tesla’s legacy MQTT input topics.
       Include the kitchen pendant and living-room wall light.
-- [ ] Configure Nest to publish the required Tesla button events and enable MQTT.
-      Verify the events before applying the Home Assistant config.
-- [ ] Switch Tesla over and verify one action per press and that wired relay buttons still work.
-      Disable evok2mqtt at boot after the checks pass.
+- [x] Add the nine automation inputs to the local Tesla Nest config.
+- [x] Add remote MQTT bindings for the nine Home Assistant inputs.
+      Home Assistant runs the target actions.
+- [x] Install the bindings on Tesla and verify Nest starts with 48 inputs, Modbus, and MQTT.
+- [x] Verify that the new kitchen pendant input publishes press and release events.
+- [x] Apply the Tesla Home Assistant config and verify that the migrated buttons work.
+- [x] Stop and disable evok2mqtt on Tesla and verify Nest stays active.
+- [x] Recheck a migrated DALI button and a wired Modbus button with evok2mqtt stopped.
 
 ## Rollback for either host
 
@@ -40,9 +45,15 @@ Start this migration after completing the Edison cutover.
 
 Complete the Tesla MQTT migration before working on these items.
 
+- [ ] Audit remaining evok2mqtt dependencies, starting with Shady.
+      Check which Home Assistant entities, automations, and other MQTT consumers still use legacy topics.
+      Remove stale mappings and decommission each bridge once its remaining dependencies are migrated or retired.
+
 - [ ] Investigate why Home Assistant displays the Shady shades as open after a restart.
       Verify how it combines the retained position and movement topics.
 
+- [ ] Add a generic relay entity for on/off loads such as power outlets.
+      Let lights and locks use relay outputs while keeping their own behavior and Home Assistant entity types.
 - [ ] Model each electric strike as a Nest lock with its own unlock state machine.
       On unlock, de-energize the relay, energize it for a configured interval, then de-energize it again.
       Use the unlock cycle as the only actuator command.
