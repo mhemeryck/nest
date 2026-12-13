@@ -10,7 +10,6 @@ import (
 	"slices"
 
 	"github.com/mhemeryck/nest/internal/entity"
-	"github.com/tarm/serial"
 	modbusone "github.com/xiegeo/modbusone"
 )
 
@@ -73,11 +72,13 @@ func Run(
 		return
 	}
 
+	slog.Info("opening modbus serial port", "port", cfg.Port, "mode", cfg.Mode, "baudrate", cfg.BaudRate)
 	serialContext, err := openSerialContext(cfg)
 	if err != nil {
 		slog.Error("open modbus serial port", "port", cfg.Port, "error", err)
 		return
 	}
+	slog.Info("modbus serial port opened", "port", cfg.Port, "mode", cfg.Mode)
 
 	switch cfg.Mode {
 	case entity.ModbusModeMaster:
@@ -91,11 +92,7 @@ func Run(
 }
 
 func openSerialContext(cfg entity.Modbus) (modbusone.SerialContext, error) {
-	connection, err := serial.OpenPort(&serial.Config{
-		Name:        cfg.Port,
-		Baud:        cfg.BaudRate,
-		ReadTimeout: cfg.Timeout,
-	})
+	connection, err := openSerialPort(cfg)
 	if err != nil {
 		return nil, err
 	}
