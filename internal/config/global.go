@@ -54,9 +54,10 @@ type UnitSysfsConfig struct {
 }
 
 type UnitEntitiesConfig struct {
-	Buttons []UnitPushButtonConfig `yaml:"buttons"`
-	Lights  []UnitLightConfig      `yaml:"lights"`
-	Covers  []UnitCoverConfig      `yaml:"covers"`
+	Buttons  []UnitPushButtonConfig `yaml:"buttons"`
+	Switches []UnitLightConfig      `yaml:"switches"`
+	Lights   []UnitLightConfig      `yaml:"lights"`
+	Covers   []UnitCoverConfig      `yaml:"covers"`
 }
 
 type GlobalBindingConfig struct {
@@ -110,9 +111,10 @@ func ProjectUnit(global *GlobalRoot, unitID string) (*Root, error) {
 	mqtt.ClientID = projectedMQTTClientID(mqtt.ClientID, unitID)
 
 	localButtons, buttonErr := projectPushButtons(unitID, unit.Entities.Buttons)
-	localLights, lightErr := projectLights(unitID, unit.Entities.Lights)
+	localLights, lightErr := projectOutputs(unitID, unit.Entities.Lights, entity.TypeLight, "lights")
+	localSwitches, switchErr := projectOutputs(unitID, unit.Entities.Switches, entity.TypeSwitch, "switches")
 	localCovers, coverErr := projectCovers(unitID, unit.Entities.Covers)
-	if err := errors.Join(buttonErr, lightErr, coverErr); err != nil {
+	if err := errors.Join(buttonErr, lightErr, switchErr, coverErr); err != nil {
 		return nil, err
 	}
 	coverControl := global.CoverControl
@@ -130,14 +132,14 @@ func ProjectUnit(global *GlobalRoot, unitID string) (*Root, error) {
 		Modbus:        projectModbusConfig(global, unit.Actors.Modbus),
 		DigitalInputs: append([]DigitalInputConfig(nil), unit.Actors.Sysfs.DigitalInputs...),
 		PushButtons:   localButtons,
-		Lights:        localLights,
+		Lights:        append(localLights, localSwitches...),
 		Covers:        localCovers,
 		Relays:        append([]RelayConfig(nil), unit.Actors.Sysfs.Relays...),
 	}
 
 	for _, binding := range global.Bindings {
 		sourceLocal := entity.IsIDForUnit(binding.Source, unitID, entity.TypeButton)
-		targetLocal := entity.IsIDForUnit(binding.Target, unitID, entity.TypeLight) ||
+		targetLocal := entity.IsIDForUnit(binding.Target, unitID, entity.OutputType(binding.Target)) ||
 			entity.IsIDForUnit(binding.Target, unitID, entity.TypeCover)
 
 		switch {
@@ -226,12 +228,12 @@ func projectPushButtons(unitID string, buttons []UnitPushButtonConfig) ([]PushBu
 	return projected, errs
 }
 
-func projectLights(unitID string, lights []UnitLightConfig) ([]LightConfig, error) {
+func projectOutputs(unitID string, lights []UnitLightConfig, kind entity.Type, group string) ([]LightConfig, error) {
 	projected := make([]LightConfig, 0, len(lights))
 	var errs error
 	for i, light := range lights {
 		relayID, err := projectEndpointRef(
-			fmt.Sprintf("entities.lights[%d].actuator", i),
+			fmt.Sprintf("entities.%s[%d].actuator", group, i),
 			light.Actuator,
 			endpointActorSysfs,
 			endpointKindSysfsRelay,
@@ -239,7 +241,7 @@ func projectLights(unitID string, lights []UnitLightConfig) ([]LightConfig, erro
 		errs = errors.Join(errs, err)
 
 		projected = append(projected, LightConfig{
-			ID:    string(entity.NewID(unitID, entity.TypeLight, light.ID)),
+			ID:    string(entity.NewID(unitID, kind, light.ID)),
 			Name:  light.Name,
 			Relay: relayID,
 		})
