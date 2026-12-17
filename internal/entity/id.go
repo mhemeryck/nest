@@ -10,6 +10,7 @@ type Type string
 
 const (
 	TypeButton Type = "button"
+	TypeSwitch Type = "switch"
 	TypeLight  Type = "light"
 	TypeCover  Type = "cover"
 )
@@ -49,4 +50,12 @@ func LocalID(value string, entityType Type) (string, bool) {
 	}
 
 	return parts[2], true
+}
+
+// OutputType selects the shared relay control path. Unqualified legacy IDs are lights.
+func OutputType(id string) Type {
+	if IsID(id, TypeSwitch) {
+		return TypeSwitch
+	}
+	return TypeLight
 }

@@ -184,7 +184,7 @@ func validateModbusEventSignals(signals []ModbusEventSignalConfig) error {
 			validateID(prefix+".id", signal.ID),
 			validateModbusCoil(prefix+".coil", signal.Coil),
 			validateButtonSemanticID(prefix+".source", signal.Source),
-			validateLightSemanticID(prefix+".target", signal.Target),
+			validateOutputSemanticID(prefix+".target", signal.Target),
 			validateModbusBindingAction(prefix+".action", signal.Action),
 		)
 		ids = append(ids, signal.ID)
@@ -202,7 +202,7 @@ func validateModbusStatePoints(points []ModbusStatePointConfig) error {
 			errs,
 			validateID(prefix+".id", point.ID),
 			validateModbusCoil(prefix+".coil", point.Coil),
-			validateLightSemanticID(prefix+".entity", point.Entity),
+			validateOutputSemanticID(prefix+".entity", point.Entity),
 		)
 		ids = append(ids, point.ID)
 	}
@@ -252,7 +252,7 @@ func validateModbusEventSignalWrites(writes []ModbusEventSignalWriteConfig) erro
 			validateID(prefix+".unit", write.Unit),
 			validateID(prefix+".signal", write.Signal),
 			validateButtonSemanticID(prefix+".source", write.Source),
-			validateLightSemanticID(prefix+".target", write.Target),
+			validateOutputSemanticID(prefix+".target", write.Target),
 			validateModbusBindingAction(prefix+".action", write.Action),
 		)
 
@@ -276,7 +276,7 @@ func validateModbusStatePolls(polls []ModbusStatePollConfig) error {
 			errs,
 			validateID(prefix+".unit", poll.Unit),
 			validateID(prefix+".point", poll.Point),
-			validateLightSemanticID(prefix+".entity", poll.Entity),
+			validateOutputSemanticID(prefix+".entity", poll.Entity),
 		)
 
 		key := poll.Unit + "\x00" + poll.Point + "\x00" + poll.Entity
@@ -301,11 +301,11 @@ func validateButtonSemanticID(field string, value string) error {
 	return nil
 }
 
-func validateLightSemanticID(field string, value string) error {
+func validateOutputSemanticID(field string, value string) error {
 	if err := validateRequiredField(field, value); err != nil {
 		return err
 	}
-	if !entity.IsID(value, entity.TypeLight) {
+	if !entity.IsID(value, entity.OutputType(value)) {
 		return fmt.Errorf("%s: must be a light semantic id %q", field, value)
 	}
 
@@ -329,7 +329,7 @@ func validateGlobalBindings(global *GlobalRoot) error {
 	for i, binding := range global.Bindings {
 		prefix := fmt.Sprintf("bindings[%d]", i)
 		sourceErr := validateGlobalBindingEndpoint(global, prefix+".source", binding.Source, entity.TypeButton)
-		targetType := entity.TypeLight
+		targetType := entity.OutputType(binding.Target)
 		if entity.IsID(binding.Target, entity.TypeCover) {
 			targetType = entity.TypeCover
 		}
@@ -419,8 +419,12 @@ func validateGlobalBindingEndpoint(global *GlobalRoot, field string, value strin
 				return nil
 			}
 		}
-	case entity.TypeLight:
-		for _, light := range unit.Entities.Lights {
+	case entity.TypeLight, entity.TypeSwitch:
+		outputs := unit.Entities.Lights
+		if entityType == entity.TypeSwitch {
+			outputs = unit.Entities.Switches
+		}
+		for _, light := range outputs {
 			if light.ID == localID {
 				return nil
 			}
@@ -528,10 +532,10 @@ func validateGlobalModbus(global *GlobalRoot) error {
 }
 
 func validateGlobalModbusStatePointEntity(global *GlobalRoot, field, value, unitID string) error {
-	if err := validateGlobalBindingEndpoint(global, field, value, entity.TypeLight); err != nil {
+	if err := validateGlobalBindingEndpoint(global, field, value, entity.OutputType(value)); err != nil {
 		return err
 	}
-	if !entity.IsIDForUnit(value, unitID, entity.TypeLight) {
+	if !entity.IsIDForUnit(value, unitID, entity.OutputType(value)) {
 		return fmt.Errorf("%s: must reference a light on unit %q", field, unitID)
 	}
 
@@ -706,7 +710,7 @@ func validateLights(lights []LightConfig, knownRelayIDs map[string]struct{}) (ma
 
 		errs = errors.Join(
 			errs,
-			validateEntityID(prefix+".id", light.ID, entity.TypeLight),
+			validateEntityID(prefix+".id", light.ID, entity.OutputType(light.ID)),
 			validateRequiredField(prefix+".name", light.Name),
 			relayErr,
 		)
@@ -723,7 +727,7 @@ func validateLights(lights []LightConfig, knownRelayIDs map[string]struct{}) (ma
 }
 
 func validateBindingAction(field, action string, targetType entity.Type) error {
-	if targetType == entity.TypeLight {
+	if targetType == entity.TypeLight || targetType == entity.TypeSwitch {
 		return validateModbusBindingAction(field, action)
 	}
 	if err := validateRequiredField(field, action); err != nil {
@@ -750,7 +754,7 @@ func validateBindings(bindings []BindingConfig, knownButtonIDs, knownLightIDs, k
 			sourceErr = fmt.Errorf("%s.source: unknown push button %q", prefix, binding.Source)
 		}
 
-		targetType := entity.TypeLight
+		targetType := entity.OutputType(binding.Target)
 		if entity.IsID(binding.Target, entity.TypeCover) ||
 			binding.Action == string(entity.CoverActionOpen) || binding.Action == string(entity.CoverActionClose) {
 			targetType = entity.TypeCover
@@ -808,7 +812,7 @@ func validateRemoteBindings(field string, bindings []BindingConfig) error {
 		var targetErr error
 		if err := validateRequiredField(prefix+".target", binding.Target); err != nil {
 			targetErr = err
-		} else if !entity.IsID(binding.Target, entity.TypeLight) {
+		} else if !entity.IsID(binding.Target, entity.OutputType(binding.Target)) {
 			targetErr = fmt.Errorf("%s.target: must be a light semantic id %q", prefix, binding.Target)
 		}
 

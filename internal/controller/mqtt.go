@@ -34,7 +34,7 @@ func publishLightState(ctx context.Context, commands chan<- mqtt.Command, topics
 		State:   lightState(light.Value),
 	})
 	if err != nil {
-		slog.Error("build mqtt light state failed", "light_id", light.LightID, "error", err)
+		slog.Error("build mqtt output state failed", "output_id", light.LightID, "error", err)
 		return
 	}
 

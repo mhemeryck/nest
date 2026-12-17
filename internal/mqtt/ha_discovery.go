@@ -33,6 +33,7 @@ type HomeAssistantComponentDiscovery struct {
 	PositionTopic      string `json:"position_topic,omitempty"`
 	StateTopic         string `json:"state_topic"`
 	CommandTopic       string `json:"command_topic"`
+	ValueTemplate      string `json:"value_template,omitempty"`
 	StateValueTemplate string `json:"state_value_template,omitempty"`
 	PayloadOn          string `json:"payload_on,omitempty"`
 	PayloadOff         string `json:"payload_off,omitempty"`
@@ -41,24 +42,31 @@ type HomeAssistantComponentDiscovery struct {
 func BuildHomeAssistantDeviceDiscovery(lights []entity.Light, covers []entity.Cover, topics Topics) HomeAssistantDeviceDiscovery {
 	components := make(map[string]HomeAssistantComponentDiscovery, len(lights)+len(covers))
 
-	// Add light components.
+	// Lights and switches share relay commands and state.
 	for _, light := range lights {
-		localID, ok := entity.LocalID(string(light.ID), entity.TypeLight)
+		kind := entity.OutputType(string(light.ID))
+		localID, ok := entity.LocalID(string(light.ID), kind)
 		if !ok {
 			localID = string(light.ID)
 		}
 		entityID := homeAssistantLightEntityID(light.ID)
-		components["light-"+localID] = HomeAssistantComponentDiscovery{
-			Platform:           "light",
-			Name:               light.Name,
-			UniqueID:           homeAssistantUniqueID(topics, entityID),
-			DefaultEntityID:    fmt.Sprintf("light.%s_%s", topics.UnitID, localID),
-			StateTopic:         lightTopic(topics, light.ID, stateSuffix),
-			CommandTopic:       lightTopic(topics, light.ID, commandSuffix),
-			StateValueTemplate: "{{ value_json.state }}",
-			PayloadOn:          "ON",
-			PayloadOff:         "OFF",
+		component := HomeAssistantComponentDiscovery{
+			Platform:        string(kind),
+			Name:            light.Name,
+			UniqueID:        homeAssistantUniqueID(topics, entityID),
+			DefaultEntityID: fmt.Sprintf("%s.%s_%s", kind, topics.UnitID, localID),
+			StateTopic:      lightTopic(topics, light.ID, stateSuffix),
+			CommandTopic:    lightTopic(topics, light.ID, commandSuffix),
+
+			PayloadOn:  "ON",
+			PayloadOff: "OFF",
 		}
+		if kind == entity.TypeSwitch {
+			component.ValueTemplate = "{{ value_json.state }}"
+		} else {
+			component.StateValueTemplate = "{{ value_json.state }}"
+		}
+		components[string(kind)+"-"+localID] = component
 	}
 
 	// Add cover components.
@@ -101,7 +109,7 @@ func HomeAssistantDeviceDiscoveryMessage(lights []entity.Light, covers []entity.
 }
 
 func homeAssistantLightEntityID(lightID entity.LightID) string {
-	if entity.IsID(string(lightID), entity.TypeLight) {
+	if entity.IsID(string(lightID), entity.OutputType(string(lightID))) {
 		parts := strings.Split(string(lightID), ".")
 		return strings.Join(parts[1:], "_")
 	}

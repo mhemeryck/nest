@@ -171,7 +171,7 @@ func semanticEventFromMQTTEvent(index *registry.Registry, mqttTopics mqtt.Topics
 func semanticEventFromMQTTMessage(index *registry.Registry, mqttTopics mqtt.Topics, message mqtt.ReceivedMessage) (event.Event, bool) {
 	kind, id := mqtt.ParseEntityCommandTopic(mqttTopics, message.Topic)
 	switch kind {
-	case entity.TypeLight:
+	case entity.TypeLight, entity.TypeSwitch:
 		return semanticLightEventFromMQTTMessage(index, entity.LightID(id), message)
 	case entity.TypeCover:
 		return semanticCoverEventFromMQTTMessage(index, entity.CoverID(id), message.Payload)
@@ -183,13 +183,13 @@ func semanticEventFromMQTTMessage(index *registry.Registry, mqttTopics mqtt.Topi
 func semanticLightEventFromMQTTMessage(index *registry.Registry, lightID entity.LightID, message mqtt.ReceivedMessage) (event.Event, bool) {
 	action, ok := lightActionFromMQTTPayload(message.Payload)
 	if !ok {
-		slog.Warn("invalid mqtt light command payload", "topic", message.Topic, "payload", string(bytes.TrimSpace(message.Payload)))
+		slog.Warn("invalid mqtt output command payload", "topic", message.Topic, "payload", string(bytes.TrimSpace(message.Payload)))
 		return event.Event{}, false
 	}
 
 	light, ok := registry.LightByID(index, lightID)
 	if !ok {
-		slog.Error("mqtt command references unknown light", "topic", message.Topic, "light_id", lightID)
+		slog.Error("mqtt command references unknown relay output", "topic", message.Topic, "output_id", lightID)
 		return event.Event{}, false
 	}
 
