@@ -1,0 +1,14 @@
+[Unit]
+Description=Nest home automation
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=nest
+Group=nest
+ExecStartPre=+/usr/bin/find /sys/devices/platform/unipi_plc -regextype posix-extended -type f -regex ".*/(di_[0-9]+_[0-9]+/di_value|do_[0-9]+_[0-9]+/do_value|ro_[0-9]+_[0-9]+/ro_value)" -exec /bin/chgrp nest -- {} +
+ExecStart=/usr/local/bin/nest --config /etc/nest/covers.yaml shady
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

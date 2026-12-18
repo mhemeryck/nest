@@ -1,0 +1,493 @@
+actors:
+  mqtt:
+    broker:
+      enabled: true
+      host: emqx.mhemeryck.com
+      port: 1883
+      client_id: nest-shady-covers
+      topic_prefix: nest
+
+cover_control:
+  # Shared across all covers. Preserve the legacy cutoff.
+  max_run: 30s
+
+units:
+  shady:
+    actors:
+      mqtt:
+        enabled: true
+      sysfs:
+        root: /
+        digital_inputs:
+          - id: bureau_voorgevel_open_input
+            device: di_3_09
+          - id: bureau_voorgevel_close_input
+            device: di_3_10
+          - id: bureau_zijgevel_open_input
+            device: di_3_11
+          - id: bureau_zijgevel_close_input
+            device: di_3_12
+          - id: inkom_kelder_open_input
+            device: di_3_01
+          - id: inkom_kelder_close_input
+            device: di_3_02
+          - id: keuken_achter_links_open_input
+            device: di_2_09
+          - id: keuken_achter_links_close_input
+            device: di_2_10
+          - id: keuken_achter_rechts_open_input
+            device: di_2_11
+          - id: keuken_achter_rechts_close_input
+            device: di_2_12
+          - id: keuken_zijkant_open_input
+            device: di_2_13
+          - id: keuken_zijkant_close_input
+            device: di_2_14
+          - id: living_voorkant_open_input
+            device: di_2_03
+          - id: living_voorkant_close_input
+            device: di_2_04
+          - id: living_zijkant_open_input
+            device: di_2_01
+          - id: living_zijkant_close_input
+            device: di_2_02
+          - id: praktijk_achter_open_input
+            device: di_3_07
+          - id: praktijk_achter_close_input
+            device: di_3_08
+          - id: praktijk_midden_open_input
+            device: di_3_05
+          - id: praktijk_midden_close_input
+            device: di_3_06
+          - id: eetkamer_links_open_input
+            device: di_2_05
+          - id: eetkamer_links_close_input
+            device: di_2_06
+          - id: eetkamer_rechts_open_input
+            device: di_2_07
+          - id: eetkamer_rechts_close_input
+            device: di_2_08
+        relays:
+          - id: eetkamer_stopcontact_relay
+            name: eetkamer stopcontact
+            device: ro_3_01
+          - id: bureau_voorgevel_open_relay
+            name: Bureau voorgevel open
+            device: ro_3_09
+          - id: bureau_voorgevel_close_relay
+            name: Bureau voorgevel close
+            device: ro_3_10
+          - id: bureau_zijgevel_open_relay
+            name: Bureau zijgevel open
+            device: ro_3_12
+          - id: bureau_zijgevel_close_relay
+            name: Bureau zijgevel close
+            device: ro_3_11
+          - id: inkom_kelder_open_relay
+            name: Inkom kelder open
+            device: ro_3_02
+          - id: inkom_kelder_close_relay
+            name: Inkom kelder close
+            device: ro_3_03
+          - id: keuken_achter_links_open_relay
+            name: Keuken achter links open
+            device: ro_2_02
+          - id: keuken_achter_links_close_relay
+            name: Keuken achter links close
+            device: ro_2_03
+          - id: keuken_achter_rechts_open_relay
+            name: Keuken achter rechts open
+            device: ro_2_08
+          - id: keuken_achter_rechts_close_relay
+            name: Keuken achter rechts close
+            device: ro_2_01
+          - id: keuken_zijkant_open_relay
+            name: Keuken zijkant open
+            device: ro_2_05
+          - id: keuken_zijkant_close_relay
+            name: Keuken zijkant close
+            device: ro_2_04
+          - id: living_voorkant_open_relay
+            name: Living voorkant open
+            device: ro_2_13
+          - id: living_voorkant_close_relay
+            name: Living voorkant close
+            device: ro_2_14
+          - id: living_zijkant_open_relay
+            name: Living zijkant open
+            device: ro_3_13
+          - id: living_zijkant_close_relay
+            name: Living zijkant close
+            device: ro_3_14
+          - id: praktijk_achter_open_relay
+            name: Praktijk achter open
+            device: ro_3_07
+          - id: praktijk_achter_close_relay
+            name: Praktijk achter close
+            device: ro_3_06
+          - id: praktijk_midden_open_relay
+            name: Praktijk midden open
+            device: ro_3_05
+          - id: praktijk_midden_close_relay
+            name: Praktijk midden close
+            device: ro_3_04
+          - id: eetkamer_links_open_relay
+            name: Eetkamer links open
+            device: ro_2_07
+          - id: eetkamer_links_close_relay
+            name: Eetkamer links close
+            device: ro_2_06
+          - id: eetkamer_rechts_open_relay
+            name: Eetkamer rechts open
+            device: ro_2_10
+          - id: eetkamer_rechts_close_relay
+            name: Eetkamer rechts close
+            device: ro_2_09
+    entities:
+      lights:
+        - id: eetkamer_stopcontact
+          name: eetkamer stopcontact
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: eetkamer_stopcontact_relay
+      buttons:
+        - id: bureau_voorgevel_open
+          name: Bureau voorgevel open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: bureau_voorgevel_open_input
+        - id: bureau_voorgevel_close
+          name: Bureau voorgevel close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: bureau_voorgevel_close_input
+        - id: bureau_zijgevel_open
+          name: Bureau zijgevel open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: bureau_zijgevel_open_input
+        - id: bureau_zijgevel_close
+          name: Bureau zijgevel close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: bureau_zijgevel_close_input
+        - id: inkom_kelder_open
+          name: Inkom kelder open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: inkom_kelder_open_input
+        - id: inkom_kelder_close
+          name: Inkom kelder close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: inkom_kelder_close_input
+        - id: keuken_achter_links_open
+          name: Keuken achter links open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: keuken_achter_links_open_input
+        - id: keuken_achter_links_close
+          name: Keuken achter links close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: keuken_achter_links_close_input
+        - id: keuken_achter_rechts_open
+          name: Keuken achter rechts open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: keuken_achter_rechts_open_input
+        - id: keuken_achter_rechts_close
+          name: Keuken achter rechts close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: keuken_achter_rechts_close_input
+        - id: keuken_zijkant_open
+          name: Keuken zijkant open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: keuken_zijkant_open_input
+        - id: keuken_zijkant_close
+          name: Keuken zijkant close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: keuken_zijkant_close_input
+        - id: living_voorkant_open
+          name: Living voorkant open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: living_voorkant_open_input
+        - id: living_voorkant_close
+          name: Living voorkant close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: living_voorkant_close_input
+        - id: living_zijkant_open
+          name: Living zijkant open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: living_zijkant_open_input
+        - id: living_zijkant_close
+          name: Living zijkant close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: living_zijkant_close_input
+        - id: praktijk_achter_open
+          name: Praktijk achter open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: praktijk_achter_open_input
+        - id: praktijk_achter_close
+          name: Praktijk achter close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: praktijk_achter_close_input
+        - id: praktijk_midden_open
+          name: Praktijk midden open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: praktijk_midden_open_input
+        - id: praktijk_midden_close
+          name: Praktijk midden close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: praktijk_midden_close_input
+        - id: eetkamer_links_open
+          name: Eetkamer links open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: eetkamer_links_open_input
+        - id: eetkamer_links_close
+          name: Eetkamer links close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: eetkamer_links_close_input
+        - id: eetkamer_rechts_open
+          name: Eetkamer rechts open
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: eetkamer_rechts_open_input
+        - id: eetkamer_rechts_close
+          name: Eetkamer rechts close
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: eetkamer_rechts_close_input
+      covers:
+        - id: bureau_voorgevel
+          name: Bureau voorgevel
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: bureau_voorgevel_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: bureau_voorgevel_close_relay
+        - id: bureau_zijgevel
+          name: Bureau zijgevel
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: bureau_zijgevel_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: bureau_zijgevel_close_relay
+        - id: inkom_kelder
+          name: Inkom kelder
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: inkom_kelder_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: inkom_kelder_close_relay
+        - id: keuken_achter_links
+          name: Keuken achter links
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: keuken_achter_links_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: keuken_achter_links_close_relay
+        - id: keuken_achter_rechts
+          name: Keuken achter rechts
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: keuken_achter_rechts_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: keuken_achter_rechts_close_relay
+        - id: keuken_zijkant
+          name: Keuken zijkant
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: keuken_zijkant_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: keuken_zijkant_close_relay
+        - id: living_voorkant
+          name: Living voorkant
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: living_voorkant_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: living_voorkant_close_relay
+        - id: living_zijkant
+          name: Living zijkant
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: living_zijkant_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: living_zijkant_close_relay
+        - id: praktijk_achter
+          name: Praktijk achter
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: praktijk_achter_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: praktijk_achter_close_relay
+        - id: praktijk_midden
+          name: Praktijk midden
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: praktijk_midden_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: praktijk_midden_close_relay
+        - id: eetkamer_links
+          name: Eetkamer links
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: eetkamer_links_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: eetkamer_links_close_relay
+        - id: eetkamer_rechts
+          name: Eetkamer rechts
+          open_actuator:
+            actor: sysfs
+            kind: relay
+            id: eetkamer_rechts_open_relay
+          close_actuator:
+            actor: sysfs
+            kind: relay
+            id: eetkamer_rechts_close_relay
+
+bindings:
+  - source: shady.button.bureau_voorgevel_open
+    target: shady.cover.bureau_voorgevel
+    action: open
+  - source: shady.button.bureau_voorgevel_close
+    target: shady.cover.bureau_voorgevel
+    action: close
+  - source: shady.button.bureau_zijgevel_open
+    target: shady.cover.bureau_zijgevel
+    action: open
+  - source: shady.button.bureau_zijgevel_close
+    target: shady.cover.bureau_zijgevel
+    action: close
+  - source: shady.button.inkom_kelder_open
+    target: shady.cover.inkom_kelder
+    action: open
+  - source: shady.button.inkom_kelder_close
+    target: shady.cover.inkom_kelder
+    action: close
+  - source: shady.button.keuken_achter_links_open
+    target: shady.cover.keuken_achter_links
+    action: open
+  - source: shady.button.keuken_achter_links_close
+    target: shady.cover.keuken_achter_links
+    action: close
+  - source: shady.button.keuken_achter_rechts_open
+    target: shady.cover.keuken_achter_rechts
+    action: open
+  - source: shady.button.keuken_achter_rechts_close
+    target: shady.cover.keuken_achter_rechts
+    action: close
+  - source: shady.button.keuken_zijkant_open
+    target: shady.cover.keuken_zijkant
+    action: open
+  - source: shady.button.keuken_zijkant_close
+    target: shady.cover.keuken_zijkant
+    action: close
+  - source: shady.button.living_voorkant_open
+    target: shady.cover.living_voorkant
+    action: open
+  - source: shady.button.living_voorkant_close
+    target: shady.cover.living_voorkant
+    action: close
+  - source: shady.button.living_zijkant_open
+    target: shady.cover.living_zijkant
+    action: open
+  - source: shady.button.living_zijkant_close
+    target: shady.cover.living_zijkant
+    action: close
+  - source: shady.button.praktijk_achter_open
+    target: shady.cover.praktijk_achter
+    action: open
+  - source: shady.button.praktijk_achter_close
+    target: shady.cover.praktijk_achter
+    action: close
+  - source: shady.button.praktijk_midden_open
+    target: shady.cover.praktijk_midden
+    action: open
+  - source: shady.button.praktijk_midden_close
+    target: shady.cover.praktijk_midden
+    action: close
+  - source: shady.button.eetkamer_links_open
+    target: shady.cover.eetkamer_links
+    action: open
+  - source: shady.button.eetkamer_links_close
+    target: shady.cover.eetkamer_links
+    action: close
+  - source: shady.button.eetkamer_rechts_open
+    target: shady.cover.eetkamer_rechts
+    action: open
+  - source: shady.button.eetkamer_rechts_close
+    target: shady.cover.eetkamer_rechts
+    action: close
