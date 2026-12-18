@@ -4,6 +4,14 @@ Replace evok2mqtt on Edison and Tesla in two independent cutovers.
 Keep the wired Tesla-to-Edison button path available without MQTT.
 Keep DALI dimming and DALI-only light control on the current DALI bridge.
 
+## Rollout result
+
+Completed on 13 December 2026.
+Nest runs on both hosts and starts at boot.
+The wired Modbus bridge and evok2mqtt are stopped and disabled on Edison and Tesla.
+
+The [production deployment](../../deployments/tesla-edison/README.md) contains the shared config and installed systemd units.
+
 ## Edison
 
 - [x] Inventory the Home Assistant Edison relay topics, including both door locks and their door-close reset automations.
@@ -20,8 +28,6 @@ Keep DALI dimming and DALI-only light control on the current DALI bridge.
 
 ## Tesla
 
-Start this migration after completing the Edison cutover.
-
 - [x] Prepare the Home Assistant automation changes for buttons that use Tesla’s legacy MQTT input topics.
       Include the kitchen pendant and living-room wall light.
 - [x] Add the nine automation inputs to the local Tesla Nest config.
@@ -35,15 +41,15 @@ Start this migration after completing the Edison cutover.
 
 ## Rollback for either host
 
-- [ ] Keep the evok2mqtt unit and its configuration installed.
-- [ ] Restore the previous Nest config and restart Nest on the affected host.
-- [ ] Restore the previous Home Assistant configuration.
-- [ ] Start evok2mqtt and restore its previous boot setting.
-- [ ] Verify the affected Home Assistant controls and wired buttons.
+Use these steps if the MQTT cutover needs to be restored to the previous configuration.
+
+- Keep the evok2mqtt unit and its configuration installed.
+- Restore the previous Nest config and restart Nest on the affected host.
+- Restore the previous Home Assistant configuration.
+- Start evok2mqtt and restore its previous boot setting.
+- Verify the affected Home Assistant controls and wired buttons.
 
 ## Follow-up tasks
-
-Complete the Tesla MQTT migration before working on these items.
 
 - [ ] Audit remaining evok2mqtt dependencies, starting with Shady.
       Check which Home Assistant entities, automations, and other MQTT consumers still use legacy topics.
