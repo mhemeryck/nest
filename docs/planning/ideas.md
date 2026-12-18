@@ -7,8 +7,15 @@ Some entries extend behavior that already exists.
 
 - Extend existing `pressed` / `released` events with long-press, repeat, and duration semantics
 - Evaluate use cases for multiple buttons per digital input; the current model already supports this mapping
-- Debounce in the input event pipeline
+- Verify hardware debounce and define repeated button events and timer cancellation
+- Multi-input triggers for concrete lighting or cover use cases
 - Duration-driven dimmer control
+
+## Cover Refinement
+
+- Measure travel in both directions and adjust the shared 30-second cutoff
+- Review cover position display and position control in Home Assistant
+- Configurable global hold-to-move or press-to-move mode with either button stopping an active movement
 
 ## Automation Model
 

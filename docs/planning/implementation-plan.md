@@ -21,11 +21,11 @@ See the [design documents](../design/README.md) for architectural details and [d
 | [Phase 8: Modbus RTU Transport](#phase-8-modbus-rtu-transport)                                                   | ✅     |
 | [Phase 9: Local Cover Controller](#phase-9-local-cover-controller)                                               | ✅     |
 | [Phase 10: Cover MQTT Commands](#phase-10-cover-mqtt-commands)                                                   | ✅     |
-| [Phase 11: Cover Refinement](#phase-11-cover-refinement)                                                         | 🟡     |
-| [Phase 12: Relay Light Migration](#phase-12-relay-light-migration)                                               | ✅     |
-| [Phase 13: DALI Light Migration](#phase-13-dali-light-migration)                                                 | ⬜     |
-| [Phase 14: Controller-Side Button Semantics](#phase-14-controller-side-button-semantics)                         | 🟡     |
-| [Phase 15: Relay and Lock Entities](#phase-15-relay-and-lock-entities)                                           | 🟡     |
+| [Phase 11: Cover Refinement](#phase-11-cover-refinement)                                                         | ✅     |
+| [Phase 12: Controller-Side Button Semantics](#phase-12-controller-side-button-semantics)                         | ✅     |
+| [Phase 13: Relay Light Migration](#phase-13-relay-light-migration)                                               | ✅     |
+| [Phase 14: Relay and Lock Entities](#phase-14-relay-and-lock-entities)                                           | 🟡     |
+| [Phase 15: DALI Light Migration](#phase-15-dali-light-migration)                                                 | ⬜     |
 | [Phase 16: Legacy Service Decommissioning and Discovery](#phase-16-legacy-service-decommissioning-and-discovery) | ⬜     |
 | [Phase 17: Alarm Migration](#phase-17-alarm-migration)                                                           | ⬜     |
 
@@ -93,7 +93,7 @@ See the [design documents](../design/README.md) for architectural details and [d
 | Master and slave    | Configure RTU serial ports, unit IDs, event-signal coils, and state-point coils. The slave owns target-local execution. | ✅     |
 | Runtime integration | Route cross-unit button events through Modbus and support optional state polling.                                       | ✅     |
 | Reliability         | Keep serial reads open on an idle bus, report unanswered requests, and interrupt reads at shutdown.                     | ✅     |
-| Verification        | Test in-memory and virtual serial links, then verify the installed Tesla-to-Edison RS-485 link in Phase 12.             | ✅     |
+| Verification        | Test in-memory and virtual serial links, then verify the installed Tesla-to-Edison RS-485 link in Phase 13.             | ✅     |
 
 ## Phase 9: Local Cover Controller
 
@@ -114,13 +114,17 @@ See the [design documents](../design/README.md) for architectural details and [d
 
 ## Phase 11: Cover Refinement
 
-| Scope                  | Description                                                                                                     | Status |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------- | ------ |
-| Position estimation    | Implemented time-based tracking. Start with unknown position and establish an endpoint after a full-travel run. | ✅     |
-| Travel time            | Measure travel in both directions and reduce the shared 30-second cutoff where appropriate.                     | ⬜     |
-| Home Assistant display | Investigate why covers may appear open after a restart despite retained positions.                              | ⬜     |
+| Scope               | Description                                                                                                     | Status |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- | ------ |
+| Position estimation | Implemented time-based tracking. Start with unknown position and establish an endpoint after a full-travel run. | ✅     |
 
-## Phase 12: Relay Light Migration
+## Phase 12: Controller-Side Button Semantics
+
+| Scope  | Description                                                                       | Status |
+| ------ | --------------------------------------------------------------------------------- | ------ |
+| Events | Implemented controller-owned press and release events derived from sysfs changes. | ✅     |
+
+## Phase 13: Relay Light Migration
 
 | Scope         | Description                                                                                                                                  | Status |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -131,7 +135,15 @@ See the [design documents](../design/README.md) for architectural details and [d
 
 See the [migration checklist](evok2mqtt-migration.md) and [production deployment](../../deployments/tesla-edison/README.md).
 
-## Phase 13: DALI Light Migration
+## Phase 14: Relay and Lock Entities
+
+| Scope        | Description                                                                                                                                                                      | Status |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Relay model  | Introduce generic relay-backed switches with MQTT control, state, discovery, and button bindings. Migrate outlets from light entities to switches.                               | 🟡     |
+| Lock model   | Integrate the pulse-operated lock FSM with controller timers and relay I/O. Route unlock through a timed relay pulse and ensure the relay returns to off on expiry and shutdown. | 🟡     |
+| Lock rollout | Verify both doors with the new unlock cycle while Home Assistant is offline. Remove the door-close reset automations after the tests pass.                                       | ⬜     |
+
+## Phase 15: DALI Light Migration
 
 | Scope           | Description                                                                                                                                            | Status |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
@@ -140,23 +152,6 @@ See the [migration checklist](evok2mqtt-migration.md) and [production deployment
 | Dimming         | Add hold-to-dim and stop dimming on release.                                                                                                           | ⬜     |
 | Integration     | Verify physical button control without MQTT and Home Assistant. Verify MQTT commands, state, availability, and discovery.                              | ⬜     |
 | Mixed lights    | Evaluate relay and DALI control together after the single-control paths work. Preserve the existing wiring and addresses during the initial migration. | ⬜     |
-
-## Phase 14: Controller-Side Button Semantics
-
-| Scope                | Description                                                                                                                                                                       | Status |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Events               | Implemented controller-owned press and release events derived from sysfs changes.                                                                                                 | ✅     |
-| Timing               | Verify debounce and define repeated button events, holds, and timer cancellation.                                                                                                 | ⬜     |
-| Cover mode           | Add a global startup setting for hold-to-move or press-to-move. Default to hold-to-move. In press-to-move mode, either button stops an active movement and release has no effect. | ⬜     |
-| Multi-input triggers | Add when a concrete lighting or cover use case requires them.                                                                                                                     | ⬜     |
-
-## Phase 15: Relay and Lock Entities
-
-| Scope        | Description                                                                                                                                                                      | Status |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Relay model  | Introduce generic relay-backed switches with MQTT control, state, discovery, and button bindings. Migrate outlets from light entities to switches.                               | 🟡     |
-| Lock model   | Integrate the pulse-operated lock FSM with controller timers and relay I/O. Route unlock through a timed relay pulse and ensure the relay returns to off on expiry and shutdown. | 🟡     |
-| Lock rollout | Verify both doors with the new unlock cycle while Home Assistant is offline. Remove the door-close reset automations after the tests pass.                                       | ⬜     |
 
 ## Phase 16: Legacy Service Decommissioning and Discovery
 

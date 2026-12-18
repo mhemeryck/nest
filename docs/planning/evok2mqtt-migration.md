@@ -55,9 +55,6 @@ Use these steps if the MQTT cutover needs to be restored to the previous configu
       Check which Home Assistant entities, automations, and other MQTT consumers still use legacy topics.
       Remove stale mappings and decommission each bridge once its remaining dependencies are migrated or retired.
 
-- [ ] Investigate why Home Assistant displays the Shady shades as open after a restart.
-      Verify how it combines the retained position and movement topics.
-
 - [ ] Add a generic relay entity for on/off loads such as power outlets.
       Let lights and locks use relay outputs while keeping their own behavior and Home Assistant entity types.
 - [ ] Model each electric strike as a Nest lock with its own unlock state machine.
