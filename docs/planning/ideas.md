@@ -1,7 +1,7 @@
 # Long-Term Ideas
 
 Deferred ideas, not implementation commitments.
-Some entries extend behavior that already exists.
+Strikethrough marks implemented ideas.
 
 ## Input Model
 
@@ -19,9 +19,9 @@ Some entries extend behavior that already exists.
 
 ## Automation Model
 
-- Button bindings for relays, motors, and covers
+- Button bindings for relays, motors, and ~~covers~~
 - Semantic-event automation handler
-- Explicit action-to-command model
+- ~~Explicit action-to-command model~~
 - Short- and long-press light actions
 
 ## Actuator Model
@@ -42,25 +42,25 @@ Some entries extend behavior that already exists.
 - Home Assistant discovery contract refinements
 - Existing MQTT-facing options in discovery; no separate HA config layer
 - Discovery behavior for disabled entities
-- Ownership of transport address parsing and lookup
+- ~~Ownership of transport address parsing and lookup~~
 - Actor package grouping as integrations grow
 
 ## Configuration Distribution
 
 - Configuration-management API and Terraform provider
 - Remote delivery of unit configuration over a control plane
-- The current runtime reads a shared configuration file and selects one unit
-- Keep domain lookups in the registry and transport addresses with their integrations
+- ~~The current runtime reads a shared configuration file and selects one unit~~
+- ~~Keep domain lookups in the registry and transport addresses with their integrations~~
 
 ## Shady Rollout Follow-up
 
 - Configure the dining-room outlet (`eetkamer stopcontact`, relay `ro_3_01`) as an explicit controllable relay
-- Preserve MQTT on/off control without a physical button binding
+- ~~Preserve MQTT on/off control without a physical button binding~~
 
 ## Operations
 
-- Dedicated `validate` command
-- Example configs: input-only, relay-only, local cover
-- Startup validation against live sysfs state
+- ~~Dedicated `validate` command~~ (available as the `--validate` flag)
+- Example configs: input-only, relay-only, ~~local cover~~
+- ~~Startup validation against live sysfs state~~
 - Reproducible NixOS UniPi images
 - Simple server-driven local web UI, likely `htmx`
