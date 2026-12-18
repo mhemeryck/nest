@@ -11,6 +11,7 @@ Unchecked items describe proposed work, not fixed implementation requirements.
 Discuss the model and next increment before implementation; revise this plan as decisions change.
 Cover configuration, the movement FSM, and sysfs-owned runtime execution are implemented.
 Shady runs Nest with physical button bindings and Home Assistant MQTT control.
+Tesla and Edison run Nest for wired Modbus control and MQTT integration.
 Historical cover experiments on other branches are reference material only.
 
 ## Migration Direction
@@ -265,7 +266,7 @@ Current direction:
 - [x] Define no automatic retry behavior for transient transaction and serial failures
 - [x] Keep output-unit semantic execution local; no master-to-slave direct relay-coil writes
 
-**Deliverable**: `nest` has a tested Modbus RTU transport integrated with its runtime; production hardware verification remains pending.
+**Deliverable**: Nest has a tested Modbus RTU transport integrated with its runtime and verified on the production Tesla-to-Edison link.
 
 Current status:
 
@@ -274,7 +275,7 @@ Current status:
 - `internal/modbus` uses ModbusOne for RTU client behavior instead of implementing RTU framing locally.
 - Master coil reads and writes are proven against an in-memory ModbusOne RTU server.
 - The Modbus runtime starts from `internal/nest` and routes configured master event-signal writes through the controller.
-- Configured Modbus event signals can execute target-local light actions, but have not been verified on production RS-485 hardware.
+- Configured Modbus event signals execute target-local light actions on the production RS-485 link.
 - Master-to-slave writes target slave event-signal coils rather than direct relay coils.
 - Slave controllers own semantic target execution and local relay writes.
 - The standalone slave RTU actor now serves configured event-signal and state-point coils and emits events for incoming event-signal writes.
@@ -285,7 +286,7 @@ Current status:
 - Transaction failures emit failure events without automatic retries.
 - Failed state polls retry on the next configured polling interval.
 - Fatal serial or Modbus client failures stop the actor and runtime.
-- Phase 12 verifies Modbus RTU on the installed Tesla-to-Edison link.
+- Phase 12 completed Modbus RTU verification on the installed Tesla-to-Edison link.
 
 Implementation work is recorded in five groups:
 
@@ -331,6 +332,7 @@ Working assumption:
 - [x] Keep fatal serial and Modbus client failures actor-fatal until production evidence justifies reconnect behavior.
 - [x] Add a PTY-backed integration test for the production `modbus.Run` serial-opening path.
 - [x] Test master and slave actors together across the serial abstraction.
+- [x] Verify idle serial reads, unanswered request timeouts, and clean shutdown on Linux.
 
 ## Phase 9: Local Cover Controller
 
@@ -470,26 +472,15 @@ Phase 10 maps MQTT commands to the same semantic cover requests.
 - [x] Remove the duplicate Home Assistant button automations and verify both control paths
 - [x] Verify the dining-room outlet on relay `ro_3_01` from Home Assistant through Nest
 
-**Status (2026-11-21)**
+**Status**
 
-Nest owns cover control on Shady.
-Local buttons work independently of Home Assistant and MQTT.
-The legacy `covers` deployment stays at zero replicas overnight for rollback.
-`evok2mqtt` stays stopped on Shady.
-Edison and Tesla remain outside this rollout.
+Shady runs the 12 covers and the dining-room outlet through Nest.
+The user confirmed normal operation after several days.
+The legacy evok2mqtt service is stopped.
+See the [Shady deployment](../../deployments/shady/README.md).
 
-**Next steps**
-
-- [ ] Review the Nest journal after the overnight run
-- [ ] Recheck physical buttons and Home Assistant commands and state updates
-- [ ] If those checks pass, remove the legacy `covers` deployment and its config from Homelab and the cluster
-
-**Rollout follow-ups**
-
-- [ ] Add an explicit controllable relay configuration for the dining-room outlet on `ro_3_01`
-  - The current configuration uses a light entity for MQTT on/off control
-- [ ] Replace the remaining manual Home Assistant entries with MQTT discovery
-  - Full migration requires moving Tesla, Edison, and Alarm to Nest
+Legacy service removal is tracked in Phase 16.
+The explicit relay entity is tracked in Phase 15.
 
 ## Phase 10: Cover MQTT Commands
 
@@ -517,6 +508,7 @@ Light command handling and discovery are already covered by Phase 6.
 ## Phase 11: Cover Refinement
 
 - [x] Add time-based position tracking
+- [ ] Investigate Home Assistant displaying covers as open after a restart despite retained positions
 - [ ] Reduce the shared 30-second cutoff after measuring travel in both directions per cover
   - Inkomkelder reached both endpoints during the 15-second hardware trial
   - Position remains a time-based estimate for display
@@ -539,24 +531,19 @@ Light command handling and discovery are already covered by Phase 6.
 
 ## Phase 12: Relay Light Migration
 
-### Tesla-to-Edison Pilot
+- [x] Record the existing RS-485 roles, serial settings, and coil mappings
+- [x] Test a Tesla button toggling an Edison relay over the live Modbus RTU link with MQTT disabled in Nest
+- [x] Verify both processes stay up on an idle link and exit cleanly
+- [x] Roll out all 39 wired button bindings across 36 Edison relays
+- [x] Enable MQTT and migrate Home Assistant control for 51 lights and outlets and two door locks on Edison
+- [x] Migrate the nine additional Tesla inputs and eight Home Assistant automations
+- [x] Verify the lighting, button, and door-lock paths with modbusbackup and evok2mqtt stopped and disabled
 
-- [ ] Select one Tesla wall button and one relay-only light on Edison
-- [ ] Record the existing RS-485 roles, serial settings, and register mappings
-- [ ] Test Nest-to-Nest on/off control over the existing wired Modbus RTU link
-- [ ] Verify the wall button switches the light with Home Assistant and the MQTT broker offline
-- [ ] Verify Home Assistant discovery, commands, and Edison state and availability over MQTT
-- [ ] Verify restart, reconnect, and rollback before expanding circuit by circuit
+The rollout was completed on 13 December 2026.
+The wired button path runs independently of MQTT and Home Assistant.
+Mixed lights keep their DALI brightness topics.
 
-Keep one Modbus master and one controller writing the pilot relay.
-Keep the Python controller and `evok2mqtt` available for rollback.
-Capture existing MQTT topics, discovery, availability, and retained state before replacing `evok2mqtt`.
-Document the relay cutover and any intentional MQTT contract changes.
-
-Home Assistant uses MQTT for optional commands and state reporting.
-Wall-button control uses Modbus RTU independently of Home Assistant and MQTT.
-
-**Deliverable**: Verify Nest-to-Nest relay control on the existing Tesla-to-Edison link before migrating more relay lights.
+See the [migration checklist](evok2mqtt-migration.md) and [production deployment](../../deployments/tesla-edison/README.md).
 
 ## Phase 13: DALI Light Migration
 
@@ -579,9 +566,6 @@ Document the DALI cutover and its MQTT contract.
 **Notes:**
 
 - Evaluate mixed relay/DALI circuits after both lighting paths pass.
-- Plan the alarm migration separately.
-- Prefer local alarm logic and an offline disarm control if the alarm moves off Home Assistant.
-- Keep the Home Assistant panel for arm and disarm commands and state display.
 
 **Deliverable**: Nest controls a commissioned DALI-only light from a Tesla button over Modbus RTU.
 
@@ -602,3 +586,26 @@ The first standalone cover migration preserves the current press-and-hold behavi
 Press-to-move behavior is deferred until the standalone migration is stable.
 
 **Deliverable**: Nest supports both hold-to-move and press-to-move for physical cover buttons.
+
+## Phase 15: Relay and Lock Entities
+
+- [ ] Expose generic relay-backed switches with MQTT commands, state, and Home Assistant discovery
+- [ ] Migrate power outlets from light entities to switches
+- [ ] Integrate the pulse-operated lock state machine with controller timers and relay I/O
+- [ ] Verify timed unlock on both doors with Home Assistant offline
+- [ ] Remove the Home Assistant door-close reset automations after the lock migration
+
+The switch implementation and lock state machine are under review.
+The current production lock configuration uses relay-backed light commands.
+
+## Phase 16: Legacy Service Decommissioning and Discovery
+
+- [ ] Audit remaining legacy MQTT consumers, including Shady
+- [ ] Remove unused Home Assistant mappings and retired bridge deployments
+- [ ] Migrate the remaining manual Home Assistant MQTT entries to discovery as each entity type becomes available
+
+## Phase 17: Alarm Migration
+
+- [ ] Inventory alarm input, output, and automation dependencies
+- [ ] Define local alarm detection, response, and offline disarm behavior
+- [ ] Retain the Home Assistant panel for arm and disarm commands and state display
