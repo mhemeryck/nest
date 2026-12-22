@@ -1277,14 +1277,17 @@ units:
             actor: sysfs
             kind: relay
             id: relay_3_18
-        - id: relay_3_25
+      locks:
+        - id: basement_door
           name: Basement door lock
+          pulse: 2s
           actuator:
             actor: sysfs
             kind: relay
             id: relay_3_25
-        - id: relay_3_26
+        - id: front_door
           name: Front door lock
+          pulse: 2s
           actuator:
             actor: sysfs
             kind: relay

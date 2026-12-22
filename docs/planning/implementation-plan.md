@@ -23,10 +23,11 @@ Shady, Tesla, and Edison run Nest in production.
 | [Phase 11: Cover Refinement](#phase-11-cover-refinement)                                                         | ✅     |
 | [Phase 12: Controller-Side Button Semantics](#phase-12-controller-side-button-semantics)                         | ✅     |
 | [Phase 13: Relay Light Migration](#phase-13-relay-light-migration)                                               | ✅     |
-| [Phase 14: Relay and Lock Entities](#phase-14-relay-and-lock-entities)                                           | 🟡     |
+| [Phase 14: Lock Entities](#phase-14-lock-entities)                                                               | ✅     |
 | [Phase 15: DALI Light Migration](#phase-15-dali-light-migration)                                                 | ⬜     |
-| [Phase 16: Legacy Service Decommissioning and Discovery](#phase-16-legacy-service-decommissioning-and-discovery) | ⬜     |
-| [Phase 17: Alarm Migration](#phase-17-alarm-migration)                                                           | ⬜     |
+| [Phase 16: Alarm Migration](#phase-16-alarm-migration)                                                           | ⬜     |
+| [Phase 17: Legacy Service Decommissioning and Discovery](#phase-17-legacy-service-decommissioning-and-discovery) | ⬜     |
+| [Phase 18: Relay Entities](#phase-18-relay-entities)                                                             | 🟡     |
 
 ## Phase 1: Sysfs Layer
 
@@ -132,13 +133,12 @@ Shady, Tesla, and Edison run Nest in production.
 | Tesla MQTT    | Migrate nine additional button inputs and eight Home Assistant automations.                                                                  | ✅     |
 | Retirement    | Stop and disable modbusbackup and evok2mqtt on both hosts. Verify controls with the legacy services stopped.                                 | ✅     |
 
-## Phase 14: Relay and Lock Entities
+## Phase 14: Lock Entities
 
 | Scope        | Description                                                                                                                                                                      | Status |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Relay model  | Introduce generic relay-backed switches with MQTT control, state, discovery, and button bindings. Migrate outlets from light entities to switches.                               | 🟡     |
 | Lock model   | Implement the pulse-operated lock FSM, SysFS timers, and MQTT unlock commands. Expose a momentary Home Assistant button. Verify automatic relay shutoff in the local test setup. | ✅     |
-| Lock rollout | Configure the Edison lock entities and Home Assistant buttons. Verify both doors and automatic relay shutoff. Remove the door-close reset automations.                           | ⬜     |
+| Lock rollout | Configure the Edison lock entities and Home Assistant buttons. Verify both doors and automatic relay shutoff. Remove the door-close reset automations.                           | ✅     |
 
 ## Phase 15: DALI Light Migration
 
@@ -150,7 +150,15 @@ Shady, Tesla, and Edison run Nest in production.
 | Integration     | Verify physical button control without MQTT and Home Assistant. Verify MQTT commands, state, availability, and discovery.                              | ⬜     |
 | Mixed lights    | Evaluate relay and DALI control together after the single-control paths work. Preserve the existing wiring and addresses during the initial migration. | ⬜     |
 
-## Phase 16: Legacy Service Decommissioning and Discovery
+## Phase 16: Alarm Migration
+
+| Scope          | Description                                                                         | Status |
+| -------------- | ----------------------------------------------------------------------------------- | ------ |
+| Inventory      | Map the existing alarm inputs, outputs, and Home Assistant rules.                   | ⬜     |
+| Local behavior | Model alarm detection, response, and an offline disarm control on the alarm device. | ⬜     |
+| Integration    | Preserve the Home Assistant control panel for arming, disarming, and state display. | ⬜     |
+
+## Phase 17: Legacy Service Decommissioning and Discovery
 
 | Scope                  | Description                                                                                                                                       | Status |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -158,10 +166,8 @@ Shady, Tesla, and Edison run Nest in production.
 | Discovery migration    | Use MQTT discovery for Shady, Edison, and Tesla where supported. Preserve necessary manual YAML for composite entities and automations.           | ⬜     |
 | Home Assistant upgrade | Update Home Assistant once the remaining legacy MQTT configuration dependencies have been resolved.                                               | ⬜     |
 
-## Phase 17: Alarm Migration
+## Phase 18: Relay Entities
 
-| Scope          | Description                                                                         | Status |
-| -------------- | ----------------------------------------------------------------------------------- | ------ |
-| Inventory      | Map the existing alarm inputs, outputs, and Home Assistant rules.                   | ⬜     |
-| Local behavior | Model alarm detection, response, and an offline disarm control on the alarm device. | ⬜     |
-| Integration    | Preserve the Home Assistant control panel for arming, disarming, and state display. | ⬜     |
+| Scope       | Description                                                                                                                                        | Status |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Relay model | Introduce generic relay-backed switches with MQTT control, state, discovery, and button bindings. Migrate outlets from light entities to switches. | 🟡     |
