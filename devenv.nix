@@ -31,7 +31,7 @@ in
     after = [ "ha-smoke:prepare" "devenv:processes:mosquitto@started" ];
     exec = ''
       export PYTHONPATH="${homeAssistant.pythonPath}"
-      ${homeAssistant}/bin/hass --config "$DEVENV_STATE/ha-smoke/homeassistant"
+      ${homeAssistant}/bin/hass --config "$DEVENV_STATE/ha-smoke/homeassistant-local"
     '';
   };
 

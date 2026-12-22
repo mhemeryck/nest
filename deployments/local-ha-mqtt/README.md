@@ -10,13 +10,16 @@ devenv up
 ```
 
 Open Home Assistant at <http://127.0.0.1:8123> and complete onboarding.
-Manage HTTP settings under Settings > System > Network.
-A fresh Home Assistant instance uses its default HTTP bind addresses.
+Configure the HTTP bind address under Settings > System > Network.
+The native test stores Home Assistant state in `ha-smoke/homeassistant-local` under the devenv state directory.
 Add the MQTT integration with broker host `127.0.0.1` and the port in `MOSQUITTO_PORT`.
+Nest and Home Assistant use the same devenv Mosquitto service.
 The requested broker port is `1883`.
 Nest runs with copied sysfs fixtures under the devenv state directory.
 Find the Office cover, send Open or Close, and check that it stops at the five-second deadline.
 Check that Home Assistant receives an estimated endpoint.
+Find the Test door release button discovered by MQTT.
+Press it and check that the mock relay `ro_3_11` energizes for two seconds and returns to off.
 
 ## Start with Compose
 
