@@ -138,7 +138,7 @@ Shady, Tesla, and Edison run Nest in production.
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | Relay model  | Introduce generic relay-backed switches with MQTT control, state, discovery, and button bindings. Migrate outlets from light entities to switches.                               | 🟡     |
 | Lock model   | Implement the pulse-operated lock FSM, SysFS timers, and MQTT unlock commands. Expose a momentary Home Assistant button. Verify automatic relay shutoff in the local test setup. | ✅     |
-| Lock rollout | Configure the Edison lock entities and Home Assistant buttons. Verify both doors and automatic relay shutoff. Remove the door-close reset automations.                           | ⬜     |
+| Lock rollout | Configure the Edison lock entities and Home Assistant buttons. Verify both doors and automatic relay shutoff. Remove the door-close reset automations.                           | ✅     |
 
 ## Phase 15: DALI Light Migration
 
