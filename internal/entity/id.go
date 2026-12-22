@@ -12,6 +12,7 @@ const (
 	TypeButton Type = "button"
 	TypeLight  Type = "light"
 	TypeCover  Type = "cover"
+	TypeLock   Type = "lock"
 )
 
 type ID string

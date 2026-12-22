@@ -57,6 +57,7 @@ type UnitEntitiesConfig struct {
 	Buttons []UnitPushButtonConfig `yaml:"buttons"`
 	Lights  []UnitLightConfig      `yaml:"lights"`
 	Covers  []UnitCoverConfig      `yaml:"covers"`
+	Locks   []UnitLockConfig       `yaml:"locks"`
 }
 
 type GlobalBindingConfig struct {
@@ -82,6 +83,13 @@ type UnitLightConfig struct {
 	ID       string            `yaml:"id"`
 	Name     string            `yaml:"name"`
 	Actuator EndpointRefConfig `yaml:"actuator"`
+}
+
+type UnitLockConfig struct {
+	ID       string            `yaml:"id"`
+	Name     string            `yaml:"name"`
+	Actuator EndpointRefConfig `yaml:"actuator"`
+	Pulse    time.Duration     `yaml:"pulse"`
 }
 
 type UnitCoverConfig struct {
@@ -112,7 +120,8 @@ func ProjectUnit(global *GlobalRoot, unitID string) (*Root, error) {
 	localButtons, buttonErr := projectPushButtons(unitID, unit.Entities.Buttons)
 	localLights, lightErr := projectLights(unitID, unit.Entities.Lights)
 	localCovers, coverErr := projectCovers(unitID, unit.Entities.Covers)
-	if err := errors.Join(buttonErr, lightErr, coverErr); err != nil {
+	localLocks, lockErr := projectLocks(unitID, unit.Entities.Locks)
+	if err := errors.Join(buttonErr, lightErr, coverErr, lockErr); err != nil {
 		return nil, err
 	}
 	coverControl := global.CoverControl
@@ -132,6 +141,7 @@ func ProjectUnit(global *GlobalRoot, unitID string) (*Root, error) {
 		PushButtons:   localButtons,
 		Lights:        localLights,
 		Covers:        localCovers,
+		Locks:         localLocks,
 		Relays:        append([]RelayConfig(nil), unit.Actors.Sysfs.Relays...),
 	}
 

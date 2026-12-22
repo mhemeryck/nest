@@ -40,6 +40,7 @@ func Validate(f *Root) error {
 		lightErr,
 		coverErr,
 		validateCoverRelayOwnership(f.Covers, f.Lights, f.Relays),
+		validateLocks(f, knownRelayIDs),
 		validateCoverControl(f.CoverControl, len(f.Covers) > 0),
 		validateBindings(f.Bindings, knownButtonIDs, knownLightIDs, knownCoverIDs),
 		validateRemoteBindings("remote_source_bindings", f.RemoteSourceBindings),

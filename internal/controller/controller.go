@@ -130,6 +130,7 @@ func publishMQTTStartup(ctx context.Context, reg *registry.Registry, commands ch
 		registry.MQTT(reg),
 		registry.Lights(reg),
 		registry.Covers(reg),
+		registry.Locks(reg)...,
 	)
 	if err != nil {
 		return fmt.Errorf("build mqtt startup commands: %w", err)
@@ -173,6 +174,8 @@ func semanticEventFromMQTTMessage(index *registry.Registry, mqttTopics mqtt.Topi
 	switch kind {
 	case entity.TypeLight:
 		return semanticLightEventFromMQTTMessage(index, entity.LightID(id), message)
+	case entity.TypeLock:
+		return semanticLockEventFromMQTTMessage(index, entity.LockID(id), message.Payload)
 	case entity.TypeCover:
 		return semanticCoverEventFromMQTTMessage(index, entity.CoverID(id), message.Payload)
 	default:

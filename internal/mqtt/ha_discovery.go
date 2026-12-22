@@ -31,15 +31,16 @@ type HomeAssistantComponentDiscovery struct {
 	UniqueID           string `json:"unique_id"`
 	DefaultEntityID    string `json:"default_entity_id"`
 	PositionTopic      string `json:"position_topic,omitempty"`
-	StateTopic         string `json:"state_topic"`
+	StateTopic         string `json:"state_topic,omitempty"`
 	CommandTopic       string `json:"command_topic"`
 	StateValueTemplate string `json:"state_value_template,omitempty"`
+	PayloadPress       string `json:"payload_press,omitempty"`
 	PayloadOn          string `json:"payload_on,omitempty"`
 	PayloadOff         string `json:"payload_off,omitempty"`
 }
 
-func BuildHomeAssistantDeviceDiscovery(lights []entity.Light, covers []entity.Cover, topics Topics) HomeAssistantDeviceDiscovery {
-	components := make(map[string]HomeAssistantComponentDiscovery, len(lights)+len(covers))
+func BuildHomeAssistantDeviceDiscovery(lights []entity.Light, covers []entity.Cover, topics Topics, locks ...entity.Lock) HomeAssistantDeviceDiscovery {
+	components := make(map[string]HomeAssistantComponentDiscovery, len(lights)+len(covers)+len(locks))
 
 	// Add light components.
 	for _, light := range lights {
@@ -78,6 +79,13 @@ func BuildHomeAssistantDeviceDiscovery(lights []entity.Light, covers []entity.Co
 		}
 	}
 
+	for _, lock := range locks {
+		localID, ok := entity.LocalID(string(lock.ID), entity.TypeLock)
+		if !ok {
+			localID = string(lock.ID)
+		}
+		components["lock-"+localID] = HomeAssistantComponentDiscovery{Platform: "button", Name: lock.Name, UniqueID: homeAssistantUniqueID(topics, "lock_"+localID), DefaultEntityID: fmt.Sprintf("button.%s_%s", topics.UnitID, localID), CommandTopic: joinTopic(topics, "units", topics.UnitID, "locks", localID, string(commandSuffix)), PayloadPress: LockCommandUnlock}
+	}
 	return HomeAssistantDeviceDiscovery{
 		Device:            homeAssistantDevice(topics),
 		Origin:            HomeAssistantOrigin{Name: "nest"},
@@ -86,8 +94,8 @@ func BuildHomeAssistantDeviceDiscovery(lights []entity.Light, covers []entity.Co
 	}
 }
 
-func HomeAssistantDeviceDiscoveryMessage(lights []entity.Light, covers []entity.Cover, topics Topics) (PublishMessage, error) {
-	payload, err := json.Marshal(BuildHomeAssistantDeviceDiscovery(lights, covers, topics))
+func HomeAssistantDeviceDiscoveryMessage(lights []entity.Light, covers []entity.Cover, topics Topics, locks ...entity.Lock) (PublishMessage, error) {
+	payload, err := json.Marshal(BuildHomeAssistantDeviceDiscovery(lights, covers, topics, locks...))
 	if err != nil {
 		return PublishMessage{}, err
 	}

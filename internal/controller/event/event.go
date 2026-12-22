@@ -15,6 +15,8 @@ const (
 	LightStateKind         Kind = "light_state"
 	LightKind              Kind = "light"
 	CoverKind              Kind = "cover"
+	LockKind               Kind = "lock"
+	LockStateKind          Kind = "lock_state"
 	CoverStateKind         Kind = "cover_state"
 	MQTTConnectedKind      Kind = "mqtt_connected"
 	MQTTConnectFailedKind  Kind = "mqtt_connect_failed"
@@ -30,6 +32,8 @@ type Event struct {
 	Relay        *Relay
 	LightState   *LightState
 	Light        *Light
+	LockID       entity.LockID
+	LockState    *LockState
 	Cover        *Cover
 	CoverState   *CoverState
 	MQTT         *MQTT
@@ -56,6 +60,11 @@ type Light struct {
 	LightID entity.LightID
 	Name    string
 	Action  entity.LightAction
+}
+
+type LockState struct {
+	ID        entity.LockID
+	Releasing bool
 }
 
 type Cover struct {

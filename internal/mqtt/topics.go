@@ -43,6 +43,21 @@ func lightTopic(topics Topics, lightID entity.LightID, suffix topicSuffix) strin
 	return joinTopic(topics, "units", topics.UnitID, "lights", localID, string(suffix))
 }
 
+func LockCommandSubscriptionTopic(topics Topics) string {
+	return joinTopic(topics, "units", topics.UnitID, "locks", "+", string(commandSuffix))
+}
+func LockStateMessage(topics Topics, id entity.LockID, releasing bool) PublishMessage {
+	localID, ok := entity.LocalID(string(id), entity.TypeLock)
+	if !ok {
+		localID = string(id)
+	}
+	state := "ready"
+	if releasing {
+		state = "releasing"
+	}
+	return PublishMessage{Topic: joinTopic(topics, "units", topics.UnitID, "locks", localID, string(stateSuffix)), Payload: []byte(state), Retain: true}
+}
+
 func CoverCommandSubscriptionTopic(topics Topics) string {
 	return joinTopic(topics, "units", topics.UnitID, "covers", "+", string(commandSuffix))
 }
@@ -66,6 +81,8 @@ func ParseEntityCommandTopic(topics Topics, topic string) (entity.Type, entity.I
 	switch group {
 	case "lights":
 		kind = entity.TypeLight
+	case "locks":
+		kind = entity.TypeLock
 	case "covers":
 		kind = entity.TypeCover
 	default:

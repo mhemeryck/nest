@@ -35,8 +35,8 @@ func validateCovers(covers []CoverConfig, knownRelayIDs map[string]struct{}) (ma
 			errs,
 			validateEntityID(prefix+".id", cover.ID, entity.TypeCover),
 			validateRequiredField(prefix+".name", cover.Name),
-			validateCoverRelay(prefix+".open_relay", cover.OpenRelay, knownRelayIDs),
-			validateCoverRelay(prefix+".close_relay", cover.CloseRelay, knownRelayIDs),
+			validateRelayReference(prefix+".open_relay", cover.OpenRelay, knownRelayIDs),
+			validateRelayReference(prefix+".close_relay", cover.CloseRelay, knownRelayIDs),
 		)
 		ids = append(ids, cover.ID)
 		knownCoverIDs[cover.ID] = struct{}{}
@@ -44,7 +44,7 @@ func validateCovers(covers []CoverConfig, knownRelayIDs map[string]struct{}) (ma
 	return knownCoverIDs, errors.Join(errs, validateUniqueValues("covers", "id", "id", ids))
 }
 
-func validateCoverRelay(field, relayID string, knownRelayIDs map[string]struct{}) error {
+func validateRelayReference(field, relayID string, knownRelayIDs map[string]struct{}) error {
 	if err := validateRequiredField(field, relayID); err != nil {
 		return err
 	}

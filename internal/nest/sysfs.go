@@ -16,6 +16,7 @@ type sysfsActor struct {
 	devices       []*sysfs.Device
 	pollIntervals sysfs.PollIntervals
 	covers        []sysfs.CoverConfig
+	locks         []sysfs.LockConfig
 	maxRun        time.Duration
 	result        chan error
 }
@@ -36,7 +37,16 @@ func newSysfsActor(reg *registry.Registry) (sysfsActor, error) {
 		covers = append(covers, sysfs.CoverConfig{ID: cover.ID, OpenDeviceID: string(open.SysfsDevice), CloseDeviceID: string(close.SysfsDevice)})
 	}
 
+	var locks []sysfs.LockConfig
+	for _, lock := range registry.Locks(reg) {
+		relay, ok := registry.RelayByID(reg, lock.Relay)
+		if !ok {
+			return sysfsActor{}, fmt.Errorf("lock %q references missing relay", lock.ID)
+		}
+		locks = append(locks, sysfs.LockConfig{ID: lock.ID, DeviceID: string(relay.SysfsDevice), Pulse: lock.Pulse})
+	}
 	return sysfsActor{
+		locks:         locks,
 		commands:      make(chan sysfs.Command, 32),
 		states:        make(chan sysfs.StateChange, 32),
 		done:          make(chan struct{}),
@@ -51,7 +61,7 @@ func newSysfsActor(reg *registry.Registry) (sysfsActor, error) {
 func startSysfsActor(ctx context.Context, actor sysfsActor) {
 	go func() {
 		actor.result <- sysfs.Run(ctx, actor.devices, actor.commands, actor.states, actor.done, sysfs.Options{
-			PollIntervals: actor.pollIntervals, Covers: actor.covers, MaxRun: actor.maxRun,
+			PollIntervals: actor.pollIntervals, Covers: actor.covers, Locks: actor.locks, MaxRun: actor.maxRun,
 		})
 	}()
 }

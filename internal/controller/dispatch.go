@@ -34,6 +34,8 @@ func dispatchSysfsCommand(ctx context.Context, index *registry.Registry, command
 	switch busEvent.Kind {
 	case event.LightKind:
 		dispatchLightEvent(ctx, index, commands, *busEvent.Light)
+	case event.LockKind:
+		dispatchLockEvent(ctx, index, commands, busEvent.LockID)
 	case event.CoverKind:
 		dispatchCoverEvent(ctx, index, commands, *busEvent.Cover)
 	}
@@ -45,6 +47,8 @@ func dispatchMQTTCommand(ctx context.Context, reg *registry.Registry, commands c
 		publishPushButtonSourceEvent(ctx, reg, commands, topics, busEvent.Kind, *busEvent.PushButton)
 	case event.LightStateKind:
 		publishLightState(ctx, commands, topics, *busEvent.LightState)
+	case event.LockStateKind:
+		publishMQTT(ctx, commands, mqtt.LockStateMessage(topics, busEvent.LockState.ID, busEvent.LockState.Releasing))
 	case event.CoverStateKind:
 		publishCoverState(ctx, commands, topics, *busEvent.CoverState)
 	case event.MQTTConnectedKind:
@@ -93,6 +97,10 @@ func logSemanticEvent(busEvent event.Event) {
 		logPushButtonEvent(busEvent.Kind, *busEvent.PushButton)
 	case event.LightKind:
 		logLightEvent(*busEvent.Light)
+	case event.LockKind:
+		slog.Info("lock unlock request", "lock_id", busEvent.LockID)
+	case event.LockStateKind:
+		slog.Info("lock state", "lock_id", busEvent.LockState.ID, "releasing", busEvent.LockState.Releasing)
 	case event.CoverKind:
 		slog.Info("cover request", "cover_id", busEvent.Cover.CoverID, "action", busEvent.Cover.Action)
 	case event.CoverStateKind:

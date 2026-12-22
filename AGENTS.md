@@ -3,6 +3,9 @@
 ## Writing
 
 - Use the [Nest Markdown skill](.agents/skills/nest-markdown/SKILL.md) when writing or editing Markdown.
+- Keep the implementation plan limited to the phase outline, planned work, and status tables.
+  Omit cross-references, design explanations, rollout history, and supporting notes.
+  Keep those details in their respective documents.
 
 ## Git
 

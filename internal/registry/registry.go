@@ -14,6 +14,8 @@ type Registry struct {
 	coverControl                      entity.CoverControl
 	lights                            []entity.Light
 	covers                            []entity.Cover
+	locks                             []entity.Lock
+	locksByID                         map[entity.LockID]entity.Lock
 	coversByID                        map[entity.CoverID]entity.Cover
 	coversByRelayID                   map[entity.RelayID]entity.Cover
 	remoteTargetBindings              []entity.Binding
@@ -47,6 +49,8 @@ func Build(root *entity.Root) *Registry {
 		coverControl:                      root.CoverControl,
 		lights:                            slices.Clone(root.Lights),
 		covers:                            slices.Clone(root.Covers),
+		locks:                             slices.Clone(root.Locks),
+		locksByID:                         make(map[entity.LockID]entity.Lock),
 		coversByID:                        make(map[entity.CoverID]entity.Cover, len(root.Covers)),
 		coversByRelayID:                   make(map[entity.RelayID]entity.Cover, 2*len(root.Covers)),
 		remoteTargetBindings:              slices.Clone(root.RemoteTargetBindings),
@@ -80,6 +84,9 @@ func Build(root *entity.Root) *Registry {
 		index.lightsByRelayID[light.Relay] = append(index.lightsByRelayID[light.Relay], light)
 	}
 
+	for _, lock := range root.Locks {
+		index.locksByID[lock.ID] = lock
+	}
 	for _, cover := range root.Covers {
 		index.coversByID[cover.ID] = cover
 		index.coversByRelayID[cover.OpenRelay] = cover
@@ -133,6 +140,12 @@ func MQTT(reg *Registry) entity.MQTT {
 
 func Modbus(reg *Registry) entity.Modbus {
 	return copyModbus(reg.modbus)
+}
+
+func Locks(reg *Registry) []entity.Lock { return slices.Clone(reg.locks) }
+func LockByID(reg *Registry, id entity.LockID) (entity.Lock, bool) {
+	lock, ok := reg.locksByID[id]
+	return lock, ok
 }
 
 func Lights(reg *Registry) []entity.Light {

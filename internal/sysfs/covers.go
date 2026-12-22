@@ -14,6 +14,7 @@ import (
 type Options struct {
 	PollIntervals PollIntervals
 	Covers        []CoverConfig
+	Locks         []LockConfig
 	MaxRun        time.Duration
 }
 

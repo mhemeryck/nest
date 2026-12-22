@@ -21,6 +21,7 @@ const (
 	CoverCommandOpen  = "OPEN"
 	CoverCommandClose = "CLOSE"
 	CoverCommandStop  = "STOP"
+	LockCommandUnlock = "UNLOCK"
 )
 
 const (

@@ -101,6 +101,9 @@ func clientOptions(ctx context.Context, cfg entity.MQTT, topics Topics, sourceEv
 		if err := subscribeEntityCommands(ctx, client, coverTopic, events); err != nil {
 			slog.Error("mqtt subscribe failed", "topic", coverTopic, "error", err)
 		}
+		if err := subscribeEntityCommands(ctx, client, LockCommandSubscriptionTopic(topics), events); err != nil {
+			slog.Error("mqtt lock subscribe failed", "error", err)
+		}
 		if err := subscribeSourceEvents(ctx, client, sourceEventTopics, events); err != nil {
 			slog.Error("mqtt source event subscribe failed", "error", err)
 		}
