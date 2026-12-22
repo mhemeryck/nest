@@ -93,13 +93,10 @@ func clientOptions(ctx context.Context, cfg entity.MQTT, topics Topics, sourceEv
 	offline := AvailabilityMessage(topics, AvailabilityOffline)
 	options.SetWill(offline.Topic, string(offline.Payload), offline.QoS, offline.Retain)
 	options.SetOnConnectHandler(func(client paho.Client) {
-		lightTopic := LightCommandSubscriptionTopic(topics)
-		if err := subscribeEntityCommands(ctx, client, lightTopic, events); err != nil {
-			slog.Error("mqtt subscribe failed", "topic", lightTopic, "error", err)
-		}
-		coverTopic := CoverCommandSubscriptionTopic(topics)
-		if err := subscribeEntityCommands(ctx, client, coverTopic, events); err != nil {
-			slog.Error("mqtt subscribe failed", "topic", coverTopic, "error", err)
+		for _, topic := range []string{LightCommandSubscriptionTopic(topics), SwitchCommandSubscriptionTopic(topics), CoverCommandSubscriptionTopic(topics)} {
+			if err := subscribeEntityCommands(ctx, client, topic, events); err != nil {
+				slog.Error("mqtt subscribe failed", "topic", topic, "error", err)
+			}
 		}
 		if err := subscribeSourceEvents(ctx, client, sourceEventTopics, events); err != nil {
 			slog.Error("mqtt source event subscribe failed", "error", err)

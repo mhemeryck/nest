@@ -13,7 +13,7 @@ import (
 func handleLightToggle(ctx context.Context, index *registry.Registry, sysfsCommands chan<- sysfs.Command, lightEvent event.Light) {
 	light, ok := registry.LightByID(index, lightEvent.LightID)
 	if !ok {
-		slog.Error("unknown light", "light_id", lightEvent.LightID)
+		slog.Error("unknown relay output", "output_id", lightEvent.LightID)
 		return
 	}
 
@@ -29,8 +29,8 @@ func handleLightToggle(ctx context.Context, index *registry.Registry, sysfsComma
 	}
 
 	slog.Info(
-		"light toggled",
-		"light_id",
+		string(entity.OutputType(string(lightEvent.LightID)))+" toggled",
+		"output_id",
 		lightEvent.LightID,
 		"name",
 		lightEvent.Name,
@@ -42,7 +42,7 @@ func handleLightToggle(ctx context.Context, index *registry.Registry, sysfsComma
 func handleLightSet(ctx context.Context, index *registry.Registry, sysfsCommands chan<- sysfs.Command, lightEvent event.Light, commandKind sysfs.CommandKind) {
 	light, ok := registry.LightByID(index, lightEvent.LightID)
 	if !ok {
-		slog.Error("unknown light", "light_id", lightEvent.LightID)
+		slog.Error("unknown relay output", "output_id", lightEvent.LightID)
 		return
 	}
 
@@ -58,8 +58,8 @@ func handleLightSet(ctx context.Context, index *registry.Registry, sysfsCommands
 	}
 
 	slog.Info(
-		"light set",
-		"light_id",
+		string(entity.OutputType(string(lightEvent.LightID)))+" set",
+		"output_id",
 		lightEvent.LightID,
 		"name",
 		lightEvent.Name,
@@ -77,7 +77,7 @@ func relayToggleCommandForLight(index *registry.Registry, light entity.Light) (s
 func relayCommandForLight(index *registry.Registry, light entity.Light, commandKind sysfs.CommandKind) (sysfs.Command, bool) {
 	relay, ok := registry.RelayByID(index, light.Relay)
 	if !ok {
-		slog.Error("light references unknown relay", "light_id", light.ID, "relay_id", light.Relay)
+		slog.Error("output references unknown relay", "output_id", light.ID, "relay_id", light.Relay)
 		return sysfs.Command{}, false
 	}
 

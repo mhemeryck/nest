@@ -36,6 +36,9 @@ func relayTopic(topics Topics, relayID entity.RelayID, suffix topicSuffix) strin
 }
 
 func lightTopic(topics Topics, lightID entity.LightID, suffix topicSuffix) string {
+	if localID, ok := entity.LocalID(string(lightID), entity.TypeSwitch); ok {
+		return joinTopic(topics, "units", topics.UnitID, "switches", localID, string(suffix))
+	}
 	localID, ok := entity.LocalID(string(lightID), entity.TypeLight)
 	if !ok {
 		localID = string(lightID)
@@ -64,6 +67,8 @@ func ParseEntityCommandTopic(topics Topics, topic string) (entity.Type, entity.I
 
 	var kind entity.Type
 	switch group {
+	case "switches":
+		kind = entity.TypeSwitch
 	case "lights":
 		kind = entity.TypeLight
 	case "covers":
@@ -72,6 +77,10 @@ func ParseEntityCommandTopic(topics Topics, topic string) (entity.Type, entity.I
 		return "", ""
 	}
 	return kind, entity.NewID(topics.UnitID, kind, localID)
+}
+
+func SwitchCommandSubscriptionTopic(topics Topics) string {
+	return joinTopic(topics, "units", topics.UnitID, "switches", "+", string(commandSuffix))
 }
 
 func LightCommandSubscriptionTopic(topics Topics) string {

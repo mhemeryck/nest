@@ -131,14 +131,14 @@ func dispatchLightEvent(ctx context.Context, index *registry.Registry, sysfsComm
 	case entity.LightActionOff:
 		handleLightSet(ctx, index, sysfsCommands, lightEvent, sysfs.OffCommand)
 	default:
-		slog.Error("unsupported light action", "action", lightEvent.Action)
+		slog.Error("unsupported output action", "action", lightEvent.Action)
 	}
 }
 
 func logLightEvent(lightEvent event.Light) {
 	slog.Info(
-		"light event",
-		"light_id",
+		string(entity.OutputType(string(lightEvent.LightID)))+" event",
+		"output_id",
 		lightEvent.LightID,
 		"name",
 		lightEvent.Name,
