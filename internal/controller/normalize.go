@@ -34,6 +34,9 @@ func pushButtonEventsFromStateChange(index *registry.Registry, stateChange sysfs
 }
 
 func semanticEventsFromStateChange(index *registry.Registry, stateChange sysfs.StateChange) ([]event.Event, bool) {
+	if stateChange.Lock != nil {
+		return []event.Event{{Kind: event.LockStateKind, LockState: &event.LockState{ID: stateChange.Lock.ID, Releasing: stateChange.Lock.Releasing}}}, true
+	}
 	if stateChange.Cover != nil {
 		state := stateChange.Cover
 		if _, ok := registry.CoverByID(index, state.ID); !ok {

@@ -11,6 +11,7 @@ type Root struct {
 	PushButtons   []PushButtonConfig   `yaml:"push_buttons"`
 	Lights        []LightConfig        `yaml:"lights"`
 	Covers        []CoverConfig        `yaml:"covers"`
+	Locks         []LockConfig         `yaml:"locks"`
 	Relays        []RelayConfig        `yaml:"relays"`
 	Bindings      []BindingConfig      `yaml:"bindings"`
 
@@ -106,6 +107,13 @@ type LightConfig struct {
 	ID    string `yaml:"id"`
 	Name  string `yaml:"name"`
 	Relay string `yaml:"relay"`
+}
+
+type LockConfig struct {
+	ID    string        `yaml:"id"`
+	Name  string        `yaml:"name"`
+	Relay string        `yaml:"relay"`
+	Pulse time.Duration `yaml:"pulse"`
 }
 
 type CoverConfig struct {

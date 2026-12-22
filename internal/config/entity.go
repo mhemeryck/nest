@@ -62,6 +62,9 @@ func ToEntityRoot(root *Root) *entity.Root {
 		})
 	}
 
+	for _, lock := range root.Locks {
+		entities.Locks = append(entities.Locks, entity.Lock{ID: entity.LockID(lock.ID), Name: lock.Name, Relay: entity.RelayID(lock.Relay), Pulse: lock.Pulse})
+	}
 	for _, cover := range root.Covers {
 		entities.Covers = append(entities.Covers, entity.Cover{
 			ID:         entity.CoverID(cover.ID),

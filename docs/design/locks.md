@@ -27,7 +27,7 @@ stateDiagram-v2
 The [lock FSM](../../internal/controller/lock/lock.go) accepts an input, the current time, and the pulse duration.
 It returns the next state and a relay effect without performing I/O.
 
-## Planned Runtime Integration
+## Runtime Integration
 
 ```mermaid
 flowchart TD
@@ -42,7 +42,7 @@ flowchart TD
 ```
 
 The controller routes lock requests to the sysfs actor.
-The proposed runtime follows the [cover execution model](covers.md#runtime-ownership).
+The runtime follows the [cover execution model](covers.md#runtime-ownership).
 The sysfs actor owns the lock state, deadline timer, and relay execution.
 Initialize the relay to off before accepting unlock requests.
 Apply the RelayOff effect successfully before accepting another unlock request.
@@ -50,4 +50,25 @@ Attempt to de-energize the relay during shutdown and report output failures.
 
 MQTT exposes the unlock request and release state.
 Nest completes the release cycle locally without a Home Assistant reset automation.
-Configuration, runtime execution, and MQTT integration remain to be implemented.
+Home Assistant discovery exposes a momentary unlock button.
+The MQTT state topic reports `ready` or `releasing`.
+
+## Configuration
+
+Define a lock in the unit entities and assign a dedicated SysFS relay.
+Set the pulse duration for the door strike.
+
+```yaml
+locks:
+  - id: front_door
+    name: Front door
+    pulse: 500ms
+    actuator:
+      actor: sysfs
+      kind: relay
+      id: front_door_relay
+```
+
+Publish `UNLOCK` to `nest/units/edison/locks/front_door/command`.
+Subscribe to `nest/units/edison/locks/front_door/state` for release state.
+The example pulse duration requires verification on the installed door strike.

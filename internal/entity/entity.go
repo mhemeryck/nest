@@ -10,6 +10,7 @@ type (
 	PushButtonID        string
 	LightID             string
 	CoverID             string
+	LockID              string
 	RelayID             string
 	Action              string
 	LightAction         string
@@ -44,6 +45,7 @@ type Root struct {
 	PushButtons          []PushButton
 	Lights               []Light
 	Covers               []Cover
+	Locks                []Lock
 	Relays               []Relay
 	Bindings             []Binding
 	RemoteSourceBindings []Binding
@@ -133,6 +135,13 @@ type Light struct {
 	ID    LightID
 	Name  string
 	Relay RelayID
+}
+
+type Lock struct {
+	ID    LockID
+	Name  string
+	Relay RelayID
+	Pulse time.Duration
 }
 
 type Cover struct {
