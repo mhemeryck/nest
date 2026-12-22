@@ -87,7 +87,7 @@ func Run(
 			return nil
 		case err := <-lockDone:
 			lockDone = nil
-			return err
+			return lockOwnerResult(ctx, err)
 		case err := <-coverDone:
 			coverDone = nil
 			if err != nil {
@@ -107,7 +107,7 @@ func Run(
 					return nil
 				case err := <-lockDone:
 					lockDone = nil
-					return err
+					return lockOwnerResult(ctx, err)
 				case lockCommands <- command.LockID:
 				}
 				continue
@@ -142,4 +142,14 @@ func Run(
 			}
 		}
 	}
+}
+
+func lockOwnerResult(ctx context.Context, err error) error {
+	if err != nil {
+		return err
+	}
+	if ctx.Err() != nil {
+		return nil
+	}
+	return fmt.Errorf("sysfs lock owner stopped unexpectedly")
 }

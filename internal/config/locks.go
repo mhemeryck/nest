@@ -23,7 +23,7 @@ func validateLocks(root *Root, knownRelays map[string]struct{}) error {
 	var ids []string
 	for i, lock := range root.Locks {
 		field := fmt.Sprintf("locks[%d]", i)
-		errs = errors.Join(errs, validateEntityID(field+".id", lock.ID, entity.TypeLock), validateRequiredField(field+".name", lock.Name), validateCoverRelay(field+".relay", lock.Relay, knownRelays))
+		errs = errors.Join(errs, validateEntityID(field+".id", lock.ID, entity.TypeLock), validateRequiredField(field+".name", lock.Name), validateRelayReference(field+".relay", lock.Relay, knownRelays))
 		if lock.Pulse <= 0 {
 			errs = errors.Join(errs, fmt.Errorf("%s.pulse: must be positive", field))
 		}

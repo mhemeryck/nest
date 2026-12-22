@@ -40,7 +40,7 @@ type HomeAssistantComponentDiscovery struct {
 }
 
 func BuildHomeAssistantDeviceDiscovery(lights []entity.Light, covers []entity.Cover, topics Topics, locks ...entity.Lock) HomeAssistantDeviceDiscovery {
-	components := make(map[string]HomeAssistantComponentDiscovery, len(lights)+len(covers))
+	components := make(map[string]HomeAssistantComponentDiscovery, len(lights)+len(covers)+len(locks))
 
 	// Add light components.
 	for _, light := range lights {
@@ -80,7 +80,10 @@ func BuildHomeAssistantDeviceDiscovery(lights []entity.Light, covers []entity.Co
 	}
 
 	for _, lock := range locks {
-		localID, _ := entity.LocalID(string(lock.ID), entity.TypeLock)
+		localID, ok := entity.LocalID(string(lock.ID), entity.TypeLock)
+		if !ok {
+			localID = string(lock.ID)
+		}
 		components["lock-"+localID] = HomeAssistantComponentDiscovery{Platform: "button", Name: lock.Name, UniqueID: homeAssistantUniqueID(topics, "lock_"+localID), DefaultEntityID: fmt.Sprintf("button.%s_%s", topics.UnitID, localID), CommandTopic: joinTopic(topics, "units", topics.UnitID, "locks", localID, string(commandSuffix)), PayloadPress: LockCommandUnlock}
 	}
 	return HomeAssistantDeviceDiscovery{

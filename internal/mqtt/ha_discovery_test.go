@@ -105,3 +105,20 @@ func TestHomeAssistantDeviceDiscoveryMessage(t *testing.T) {
 	assert.True(t, message.Retain)
 	assert.Equal(t, byte(0), message.QoS)
 }
+
+func TestLockDiscoveryPayload(t *testing.T) {
+	topics := NewTopics("nest", "edison")
+	for _, id := range []entity.LockID{"edison.lock.front", "front"} {
+		message, err := HomeAssistantDeviceDiscoveryMessage(nil, nil, topics, entity.Lock{ID: id, Name: "Front door"})
+		require.NoError(t, err)
+		var payload struct {
+			Components map[string]map[string]any `json:"cmps"`
+		}
+		require.NoError(t, json.Unmarshal(message.Payload, &payload))
+		button := payload.Components["lock-front"]
+		require.Equal(t, "button", button["p"])
+		require.Equal(t, "UNLOCK", button["payload_press"])
+		require.Equal(t, "nest/units/edison/locks/front/command", button["command_topic"])
+		require.NotContains(t, button, "state_topic")
+	}
+}

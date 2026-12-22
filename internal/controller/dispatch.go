@@ -97,6 +97,10 @@ func logSemanticEvent(busEvent event.Event) {
 		logPushButtonEvent(busEvent.Kind, *busEvent.PushButton)
 	case event.LightKind:
 		logLightEvent(*busEvent.Light)
+	case event.LockKind:
+		slog.Info("lock unlock request", "lock_id", busEvent.LockID)
+	case event.LockStateKind:
+		slog.Info("lock state", "lock_id", busEvent.LockState.ID, "releasing", busEvent.LockState.Releasing)
 	case event.CoverKind:
 		slog.Info("cover request", "cover_id", busEvent.Cover.CoverID, "action", busEvent.Cover.Action)
 	case event.CoverStateKind:

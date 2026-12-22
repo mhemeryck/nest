@@ -70,3 +70,14 @@ func TestParseEntityCommandTopic(t *testing.T) {
 		})
 	}
 }
+
+func TestLockTopics(t *testing.T) {
+	topics := NewTopics("nest", "edison")
+	kind, id := ParseEntityCommandTopic(topics, "nest/units/edison/locks/front/command")
+	assert.Equal(t, entity.TypeLock, kind)
+	assert.Equal(t, entity.ID("edison.lock.front"), id)
+	for _, lockID := range []entity.LockID{"edison.lock.front", "front"} {
+		assert.Equal(t, PublishMessage{Topic: "nest/units/edison/locks/front/state", Payload: []byte("ready"), Retain: true}, LockStateMessage(topics, lockID, false))
+		assert.Equal(t, PublishMessage{Topic: "nest/units/edison/locks/front/state", Payload: []byte("releasing"), Retain: true}, LockStateMessage(topics, lockID, true))
+	}
+}

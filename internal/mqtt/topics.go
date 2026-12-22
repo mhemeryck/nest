@@ -47,7 +47,10 @@ func LockCommandSubscriptionTopic(topics Topics) string {
 	return joinTopic(topics, "units", topics.UnitID, "locks", "+", string(commandSuffix))
 }
 func LockStateMessage(topics Topics, id entity.LockID, releasing bool) PublishMessage {
-	localID, _ := entity.LocalID(string(id), entity.TypeLock)
+	localID, ok := entity.LocalID(string(id), entity.TypeLock)
+	if !ok {
+		localID = string(id)
+	}
 	state := "ready"
 	if releasing {
 		state = "releasing"

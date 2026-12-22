@@ -104,10 +104,12 @@ func runLocks(ctx context.Context, locks []localLock, commands <-chan entity.Loc
 		}
 		var publish chan<- StateChange
 		var snapshot LockState
-		for _, state := range pending {
-			snapshot = state
-			publish = states
-			break
+		for _, l := range locks {
+			if state, ok := pending[l.config.ID]; ok {
+				snapshot = state
+				publish = states
+				break
+			}
 		}
 		select {
 		case <-ctx.Done():
@@ -151,6 +153,7 @@ func advanceLock(l *localLock, input lock.Input, pending map[entity.LockID]LockS
 	case lock.NoEffect:
 		return nil
 	case lock.RelayOn:
+		// Confirm the relay is off before starting a new release pulse.
 		if err := writeAndConfirmOutput(l.device, Off); err != nil {
 			return err
 		}
