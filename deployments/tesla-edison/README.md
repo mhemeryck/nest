@@ -62,3 +62,18 @@ It contains the manual light and lock entities and the Tesla MQTT button automat
 
 See the [migration checklist](../../docs/planning/evok2mqtt-migration.md) for verified behavior, rollback, and follow-up tasks.
 The earlier Modbus pilot and intermediate deployment configs are available in Git history.
+
+## Lock rollout
+
+- [ ] Apply the additive Homelab configuration with both existing locks and new release buttons.
+- [ ] Verify the existing door controls.
+- [ ] Back up the Edison binary and config. Install the release with lock support and validate the new config.
+- [ ] Restart Edison and verify each release button and door contact. Verify automatic relay shutoff after the configured two-second pulse.
+- [ ] Remove the legacy Home Assistant locks and door-close reset automations after both doors pass.
+
+The two-second pulse is an initial setting for the installed strikes.
+Each strike has one relay owner.
+The existing lock commands work with the previous Edison configuration.
+The new buttons work with the lock configuration.
+To roll back, restore the previous Edison binary and config, then restart Nest.
+The additive Home Assistant configuration preserves the existing controls during rollback.
