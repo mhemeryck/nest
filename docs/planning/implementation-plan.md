@@ -5,7 +5,6 @@ Local and wired control remain independent of Home Assistant and MQTT where poss
 Shady, Tesla, and Edison run Nest in production.
 
 ✅ Complete · 🟡 In progress or review · ⬜ Planned
-See the [design documents](../design/README.md) for architectural details and [deployment files](../../deployments/README.md) for the installed configurations.
 
 ## Table of Contents
 
@@ -53,11 +52,11 @@ See the [design documents](../design/README.md) for architectural details and [d
 
 ## Phase 4: Runtime Boundary Refactor
 
-| Scope      | Description                                                                                                                 | Status |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Runtime    | Compose actors and manage their lifecycle in `internal/nest`.                                                               | ✅     |
-| Controller | Normalize observations and dispatch semantic events to actor commands.                                                      | ✅     |
-| Boundaries | Separate configuration, domain entities, registry lookups, and hardware I/O. See [Architecture](../design/architecture.md). | ✅     |
+| Scope      | Description                                                                  | Status |
+| ---------- | ---------------------------------------------------------------------------- | ------ |
+| Runtime    | Compose actors and manage their lifecycle in `internal/nest`.                | ✅     |
+| Controller | Normalize observations and dispatch semantic events to actor commands.       | ✅     |
+| Boundaries | Separate configuration, domain entities, registry lookups, and hardware I/O. | ✅     |
 
 ## Phase 5: Passive MQTT Observability and Discovery
 
@@ -76,15 +75,15 @@ See the [design documents](../design/README.md) for architectural details and [d
 
 ## Phase 7: Distributed Light Control Model
 
-| Scope                | Description                                                                                                                                                                             | Status |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Global configuration | Select a unit from the shared configuration and project its actors, entities, and bindings into a local model.                                                                          | ✅     |
-| Entity references    | Use typed semantic identifiers and actor-local endpoint references.                                                                                                                     | ✅     |
-| Remote bindings      | Publish source events and execute target-local actions over MQTT. Declare transport choice per cross-unit binding. See [Distributed Light Model](../design/distributed-light-model.md). | ✅     |
-| Runtime wiring       | Simplify actor setup, channel wiring, subscription, and shutdown.                                                                                                                       | ✅     |
-| Controller wiring    | Keep the event dispatch sequence explicit and preserve tested behavior.                                                                                                                 | ✅     |
-| Domain model         | Keep `entity.Root` as the projected entity model.                                                                                                                                       | ✅     |
-| Registry             | Build one runtime lookup catalog with typed identifiers and private indexes. Keep protocol-specific addresses with their actors.                                                        | ✅     |
+| Scope                | Description                                                                                                                      | Status |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Global configuration | Select a unit from the shared configuration and project its actors, entities, and bindings into a local model.                   | ✅     |
+| Entity references    | Use typed semantic identifiers and actor-local endpoint references.                                                              | ✅     |
+| Remote bindings      | Publish source events and execute target-local actions over MQTT. Declare transport choice per cross-unit binding.               | ✅     |
+| Runtime wiring       | Simplify actor setup, channel wiring, subscription, and shutdown.                                                                | ✅     |
+| Controller wiring    | Keep the event dispatch sequence explicit and preserve tested behavior.                                                          | ✅     |
+| Domain model         | Keep `entity.Root` as the projected entity model.                                                                                | ✅     |
+| Registry             | Build one runtime lookup catalog with typed identifiers and private indexes. Keep protocol-specific addresses with their actors. | ✅     |
 
 ## Phase 8: Modbus RTU Transport
 
@@ -97,13 +96,13 @@ See the [design documents](../design/README.md) for architectural details and [d
 
 ## Phase 9: Local Cover Controller
 
-| Scope              | Description                                                                                                                                                                             | Status |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Movement FSM       | Model Open, Close, and Stop with a bounded movement deadline. Same-direction requests continue movement, and opposite requests stop it.                                                 | ✅     |
-| Configuration      | Use distinct direction relays with exclusive physical output ownership and a shared maximum run time.                                                                                   | ✅     |
-| Hardware execution | The sysfs actor owns relay sequencing, movement deadlines, state confirmation, failure handling, and safe shutdown.                                                                     | ✅     |
-| Buttons            | Local press starts movement and release stops it.                                                                                                                                       | ✅     |
-| Shady rollout      | Deploy all 12 covers and 24 button bindings, and migrate the dining-room outlet. See the [Shady deployment](../../deployments/shady/README.md) and [Cover Design](../design/covers.md). | ✅     |
+| Scope              | Description                                                                                                                             | Status |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Movement FSM       | Model Open, Close, and Stop with a bounded movement deadline. Same-direction requests continue movement, and opposite requests stop it. | ✅     |
+| Configuration      | Use distinct direction relays with exclusive physical output ownership and a shared maximum run time.                                   | ✅     |
+| Hardware execution | The sysfs actor owns relay sequencing, movement deadlines, state confirmation, failure handling, and safe shutdown.                     | ✅     |
+| Buttons            | Local press starts movement and release stops it.                                                                                       | ✅     |
+| Shady rollout      | Deploy all 12 covers and 24 button bindings, and migrate the dining-room outlet.                                                        | ✅     |
 
 ## Phase 10: Cover MQTT Commands
 
@@ -133,8 +132,6 @@ See the [design documents](../design/README.md) for architectural details and [d
 | Tesla MQTT    | Migrate nine additional button inputs and eight Home Assistant automations.                                                                  | ✅     |
 | Retirement    | Stop and disable modbusbackup and evok2mqtt on both hosts. Verify controls with the legacy services stopped.                                 | ✅     |
 
-See the [migration checklist](evok2mqtt-migration.md) and [production deployment](../../deployments/tesla-edison/README.md).
-
 ## Phase 14: Relay and Lock Entities
 
 | Scope        | Description                                                                                                                                                                      | Status |
@@ -142,8 +139,6 @@ See the [migration checklist](evok2mqtt-migration.md) and [production deployment
 | Relay model  | Introduce generic relay-backed switches with MQTT control, state, discovery, and button bindings. Migrate outlets from light entities to switches.                               | 🟡     |
 | Lock model   | Implement the pulse-operated lock FSM, SysFS timers, and MQTT unlock commands. Expose a momentary Home Assistant button. Verify automatic relay shutoff in the local test setup. | ✅     |
 | Lock rollout | Configure the Edison lock entities and Home Assistant buttons. Verify both doors and automatic relay shutoff. Remove the door-close reset automations.                           | ⬜     |
-
-See the [lock design](../design/locks.md).
 
 ## Phase 15: DALI Light Migration
 
