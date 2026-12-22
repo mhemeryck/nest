@@ -1,6 +1,17 @@
+actors:
+  mqtt:
+    broker:
+      enabled: true
+      host: emqx.mhemeryck.com
+      port: 1883
+      client_id: nest
+      topic_prefix: nest
+
 units:
   tesla:
     actors:
+      mqtt:
+        enabled: true
       modbus:
         mode: master
         port: /dev/ttyNS0
@@ -283,6 +294,24 @@ units:
             device: di_2_10
           - id: input_3_02
             device: di_3_02
+          - id: input_2_05
+            device: di_2_05
+          - id: input_2_11
+            device: di_2_11
+          - id: input_2_19
+            device: di_2_19
+          - id: input_2_22
+            device: di_2_22
+          - id: input_2_24
+            device: di_2_24
+          - id: input_2_25
+            device: di_2_25
+          - id: input_3_04
+            device: di_3_04
+          - id: input_3_07
+            device: di_3_07
+          - id: input_3_13
+            device: di_3_13
     entities:
       buttons:
         - id: input_2_03
@@ -519,8 +548,64 @@ units:
             actor: sysfs
             kind: digital_input
             id: input_3_02
+        - id: input_2_05
+          name: "kelder inkom buiten"
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input_2_05
+        - id: input_2_11
+          name: "keuken hanglamp"
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input_2_11
+        - id: input_2_19
+          name: "eetkamer schuifraam"
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input_2_19
+        - id: input_2_22
+          name: "dampkap"
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input_2_22
+        - id: input_2_24
+          name: "keuken schuifraam"
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input_2_24
+        - id: input_2_25
+          name: "bureau sfeerlamp"
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input_2_25
+        - id: input_3_04
+          name: "living wand"
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input_3_04
+        - id: input_3_07
+          name: "living staanlamp"
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input_3_07
+        - id: input_3_13
+          name: "luifel"
+          input:
+            actor: sysfs
+            kind: digital_input
+            id: input_3_13
   edison:
     actors:
+      mqtt:
+        enabled: true
       modbus:
         mode: slave
         port: /dev/ttyNS0
@@ -833,6 +918,57 @@ units:
           - id: relay_3_28
             name: "slaapkamer ouders stopcontact"
             device: ro_3_28
+          - id: relay_2_05
+            name: "kelder inkom buiten"
+            device: ro_2_05
+          - id: relay_2_17
+            name: "bureau kast"
+            device: ro_2_17
+          - id: relay_2_20
+            name: "keuken schuifraam"
+            device: ro_2_20
+          - id: relay_2_27
+            name: "eetkamer schuifraam"
+            device: ro_2_27
+          - id: relay_2_28
+            name: "tv kast"
+            device: ro_2_28
+          - id: relay_3_03
+            name: "trapleuning"
+            device: ro_3_03
+          - id: relay_3_05
+            name: "nachthall kast"
+            device: ro_3_05
+          - id: relay_3_08
+            name: "tuin links"
+            device: ro_3_08
+          - id: relay_3_09
+            name: "slaapkamer ouders dressing"
+            device: ro_3_09
+          - id: relay_3_10
+            name: "slaapkamer ouders lavabo"
+            device: ro_3_10
+          - id: relay_3_13
+            name: "voortuin"
+            device: ro_3_13
+          - id: relay_3_14
+            name: "tuin rechts"
+            device: ro_3_14
+          - id: relay_3_15
+            name: "achtertuin berging"
+            device: ro_3_15
+          - id: relay_3_17
+            name: "terras eetkamer"
+            device: ro_3_17
+          - id: relay_3_18
+            name: "terras keuken"
+            device: ro_3_18
+          - id: relay_3_25
+            name: Basement door lock
+            device: ro_3_25
+          - id: relay_3_26
+            name: Front door lock
+            device: ro_3_26
     entities:
       lights:
         - id: relay_2_01
@@ -1051,6 +1187,118 @@ units:
             actor: sysfs
             kind: relay
             id: relay_3_28
+        - id: relay_2_05
+          name: "kelder inkom buiten"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_2_05
+        - id: relay_2_17
+          name: "bureau kast"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_2_17
+        - id: relay_2_20
+          name: "keuken schuifraam"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_2_20
+        - id: relay_2_27
+          name: "eetkamer schuifraam"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_2_27
+        - id: relay_2_28
+          name: "tv kast"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_2_28
+        - id: relay_3_03
+          name: "trapleuning"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_03
+        - id: relay_3_05
+          name: "nachthall kast"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_05
+        - id: relay_3_08
+          name: "tuin links"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_08
+        - id: relay_3_09
+          name: "slaapkamer ouders dressing"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_09
+        - id: relay_3_10
+          name: "slaapkamer ouders lavabo"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_10
+        - id: relay_3_13
+          name: "voortuin"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_13
+        - id: relay_3_14
+          name: "tuin rechts"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_14
+        - id: relay_3_15
+          name: "achtertuin berging"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_15
+        - id: relay_3_17
+          name: "terras eetkamer"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_17
+        - id: relay_3_18
+          name: "terras keuken"
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_18
+        - id: relay_3_25
+          name: Basement door lock
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_25
+        - id: relay_3_26
+          name: Front door lock
+          actuator:
+            actor: sysfs
+            kind: relay
+            id: relay_3_26
+  # External binding targets consumed by Home Assistant automations.
+  home_assistant:
+    entities:
+      lights:
+        - id: bureau_sfeerlamp
+        - id: keuken_hanglamp
+        - id: living_staanlamp
+        - id: living_wand
+        - id: luifel
+        - id: schuifraam
 bindings:
   - source: tesla.button.input_2_03
     target: edison.light.relay_2_01
@@ -1208,3 +1456,39 @@ bindings:
     target: edison.light.relay_3_01
     action: toggle
     execution_transport: modbus
+  - source: tesla.button.input_2_05
+    target: home_assistant.light.luifel
+    action: toggle
+    execution_transport: mqtt
+  - source: tesla.button.input_2_11
+    target: home_assistant.light.keuken_hanglamp
+    action: toggle
+    execution_transport: mqtt
+  - source: tesla.button.input_2_19
+    target: home_assistant.light.schuifraam
+    action: toggle
+    execution_transport: mqtt
+  - source: tesla.button.input_2_22
+    target: home_assistant.light.bureau_sfeerlamp
+    action: toggle
+    execution_transport: mqtt
+  - source: tesla.button.input_2_24
+    target: home_assistant.light.schuifraam
+    action: toggle
+    execution_transport: mqtt
+  - source: tesla.button.input_2_25
+    target: home_assistant.light.bureau_sfeerlamp
+    action: toggle
+    execution_transport: mqtt
+  - source: tesla.button.input_3_04
+    target: home_assistant.light.living_wand
+    action: toggle
+    execution_transport: mqtt
+  - source: tesla.button.input_3_07
+    target: home_assistant.light.living_staanlamp
+    action: toggle
+    execution_transport: mqtt
+  - source: tesla.button.input_3_13
+    target: home_assistant.light.luifel
+    action: toggle
+    execution_transport: mqtt

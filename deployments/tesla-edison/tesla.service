@@ -1,0 +1,11 @@
+[Unit]
+Description=Nest home automation (tesla)
+After=modbusbackupclient.service
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sh -c '! /bin/systemctl is-active --quiet modbusbackupclient.service'
+ExecStart=/usr/local/bin/nest --config /etc/nest/config.yaml tesla
+
+[Install]
+WantedBy=multi-user.target

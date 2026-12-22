@@ -1,0 +1,11 @@
+[Unit]
+Description=Nest home automation (edison)
+After=modbusbackupserver.service
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sh -c '! /bin/systemctl is-active --quiet modbusbackupserver.service'
+ExecStart=/usr/local/bin/nest --config /etc/nest/config.yaml edison
+
+[Install]
+WantedBy=multi-user.target
